@@ -8,9 +8,12 @@
                     perjantai: "Friday", lauantai: "Saturday", sunnuntai: "Sunday" };
   const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
                      "September", "October", "November", "December"];
+  const MONTHS_NOM = ["tammikuu", "helmikuu", "maaliskuu", "huhtikuu", "toukokuu", "kesäkuu",
+                      "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"];
   const MONTHS = ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta",
                   "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"];
   const QUESTIONS = [
+    { offset: -2, label: "Toissapäivänä oli", en: "The day before yesterday was" },
     { offset: -1, label: "Eilen oli",       en: "Yesterday was" },
     { offset: 0,  label: "Tänään on",       en: "Today is" },
     { offset: 1,  label: "Huomenna on",     en: "Tomorrow is" },
@@ -103,64 +106,119 @@
   }
 
   // ---------- weekday questions ----------
+  // One question row: label, a big pop-up answer, and the option buttons.
+  // options: [{ key, fi, en }], answerKey: the right key.
+  function quizRow({ label, en, options, answerKey, extraClass, compact, ariaPrefix }) {
+    const row = document.createElement("div");
+    row.className = "day-row" + (extraClass ? " " + extraClass : "");
+
+    const lab = document.createElement("div");
+    lab.className = "day-label";
+    lab.innerHTML = "<strong class='fi'></strong> <span class='en'></span>";
+    lab.querySelector("strong").textContent = label;
+    lab.querySelector(".en").textContent = en;
+    row.appendChild(lab);
+
+    const big = document.createElement("div");
+    big.className = "day-big";
+    big.hidden = true;
+    big.setAttribute("role", "status");
+    big.setAttribute("aria-live", "polite");
+    row.appendChild(big);
+
+    const btns = document.createElement("div");
+    btns.className = "day-buttons" + (compact ? " compact" : "");
+    let hideTimer = null;
+    options.forEach((o) => {
+      const b = document.createElement("button");
+      b.className = "day-btn";
+      b.innerHTML = o.en ? bi(o.fi, o.en) : '<span class="fi keep">' + o.fi + "</span>";
+      b.setAttribute("aria-label", (ariaPrefix || label) + " " + o.key);
+      b.addEventListener("click", () => {
+        if (row.classList.contains("solved")) return;
+        clearTimeout(hideTimer);
+        big.hidden = false;
+        big.className = "day-big";
+        void big.offsetWidth;            // restart the pop-up animation
+        const face = o.en ? bi(o.fi, o.en) : '<span class="fi keep">' + o.fi + "</span>";
+        if (o.key === answerKey) {
+          big.innerHTML = "✓ " + face;
+          big.classList.add("pop", "right");
+          row.classList.add("solved");
+          btns.classList.add("leaving");
+          setTimeout(() => { btns.hidden = true; }, 400);
+          play("right");
+          if (window.PKJReward) window.PKJReward.cheer();
+        } else {
+          big.innerHTML = face;
+          big.classList.add("pop", "wrong");
+          b.classList.add("tried");
+          play("wrong");
+          hideTimer = setTimeout(() => { big.hidden = true; }, 1200);
+        }
+      });
+      btns.appendChild(b);
+    });
+    row.appendChild(btns);
+    return row;
+  }
+
+  function shifted(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d;
+  }
+  function dateKey(d) { return d.getDate() + "." + (d.getMonth() + 1) + "."; }
+
+  // Five days in a row: the day before yesterday … the day after tomorrow.
+  // For each day the child finds the weekday and the date (day + month).
+  // Only today also asks for the year.
   function renderQuestions() {
     const box = document.getElementById("day-questions");
     box.innerHTML = "";
+    const dateOptions = [-2, -1, 0, 1, 2].map((off) => {
+      const d = shifted(off);
+      return {
+        key: dateKey(d),
+        fi: d.getDate() + ". " + MONTHS[d.getMonth()],
+        en: d.getDate() + " " + EN_MONTHS[d.getMonth()],
+      };
+    });
+
     QUESTIONS.forEach((q) => {
-      const answer = dayName(q.offset);
-      const row = document.createElement("div");
-      row.className = "day-row" + (q.offset === 0 ? " today" : "");
-      row.dataset.offset = String(q.offset);
+      const block = document.createElement("div");
+      block.className = "day-block" + (q.offset === 0 ? " today" : "");
+      block.dataset.offset = String(q.offset);
+      const head = document.createElement("h4");
+      head.innerHTML = bi(q.label + " …", q.en + " …");
+      block.appendChild(head);
 
-      const lab = document.createElement("div");
-      lab.className = "day-label";
-      lab.innerHTML = "<strong class='fi'></strong> <span class='en'></span>";
-      lab.querySelector("strong").textContent = q.label;
-      lab.querySelector(".en").textContent = q.en;
-      row.appendChild(lab);
-
-      // the big chosen answer that pops up
-      const big = document.createElement("div");
-      big.className = "day-big";
-      big.hidden = true;
-      big.setAttribute("role", "status");
-      big.setAttribute("aria-live", "polite");
-      row.appendChild(big);
-
-      const btns = document.createElement("div");
-      btns.className = "day-buttons";
-      let hideTimer = null;
-      ORDER.forEach((wd) => {
-        const b = document.createElement("button");
-        b.className = "day-btn";
-        b.innerHTML = bi(cap(wd), EN_DAYS[wd]);
-        b.setAttribute("aria-label", q.label + " " + wd);
-        b.addEventListener("click", () => {
-          if (row.classList.contains("solved")) return;
-          clearTimeout(hideTimer);
-          big.hidden = false;
-          big.className = "day-big";
-          void big.offsetWidth;            // restart the pop-up animation
-          if (wd === answer) {
-            big.innerHTML = "✓ " + bi(cap(wd), EN_DAYS[wd]);
-            big.classList.add("pop", "right");
-            row.classList.add("solved");
-            btns.classList.add("leaving");
-            setTimeout(() => { btns.hidden = true; }, 400);
-            play("right");
-            if (window.PKJReward) window.PKJReward.cheer();
-          } else {
-            big.innerHTML = bi(cap(wd), EN_DAYS[wd]);
-            big.classList.add("pop", "wrong");
-            b.classList.add("tried");
-            play("wrong");
-            hideTimer = setTimeout(() => { big.hidden = true; }, 1200);
-          }
-        });
-        btns.appendChild(b);
+      const wd = quizRow({
+        label: "Viikonpäivä", en: "Day of the week",
+        ariaPrefix: q.label,
+        options: ORDER.map((w) => ({ key: w, fi: cap(w), en: EN_DAYS[w] })),
+        answerKey: dayName(q.offset), extraClass: "wd",
       });
-      row.appendChild(btns);
-      box.appendChild(row);
+      block.appendChild(wd);
+
+      const dt = quizRow({
+        label: "Päivämäärä", en: "Date",
+        ariaPrefix: q.label + " päivämäärä",
+        options: dateOptions,
+        answerKey: dateKey(shifted(q.offset)), extraClass: "dt",
+      });
+      block.appendChild(dt);
+
+      if (q.offset === 0) {
+        const y = new Date().getFullYear();
+        block.appendChild(quizRow({
+          label: "Vuosi", en: "Year",
+          ariaPrefix: "Tänään vuosi",
+          options: [y - 1, y, y + 1].map((v) => ({ key: String(v), fi: String(v) })),
+          answerKey: String(y), extraClass: "yr",
+        }));
+      }
+      box.appendChild(block);
     });
   }
 

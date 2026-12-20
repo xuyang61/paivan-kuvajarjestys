@@ -274,3 +274,19 @@ body.is-dragging { user-select: none; -webkit-user-select: none; }
 .order-panel .pool .card .pic { width: 60px; height: 60px; }
 .order-panel .pool .card .pic.emoji { font-size: 50px; line-height: 60px; }
 .order-panel h3 { margin-top: 16px; }
+
+/* date questions: day number grid, months, year */
+.date-questions { background: #eef6ee; border-radius: 12px; padding: 4px 10px 8px; margin-bottom: 8px; }
+.date-questions .day-row { border-top: 0; }
+.day-buttons.compact { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 420px; }
+.day-buttons.compact .day-btn { min-height: 46px; padding: 0; font-size: 1.05rem; }
+.day-buttons.compact[hidden] { display: none; }
+
+/* five-day blocks: weekday + date (+ year for today) */
+.day-block { border-top: 2px solid #ddd; padding: 10px 0 6px; }
+.day-block.today { background: #fff7d6; border-radius: 14px; padding: 10px; border-top: 0; margin: 6px 0; }
+.day-block h4 { margin: 0 0 4px; font-size: 1.2rem; }
+.day-block h4 .en { display: inline; font-size: 0.7em; }
+.day-block .day-row { border-top: 0; padding: 4px 0; }
+.day-block .day-label strong { font-size: 0.95rem; font-weight: 600; }
+.day-block.solved-all h4::after { content: " ✓"; color: #1b7f3b; }

@@ -95,19 +95,19 @@ test.describe("calendar", () => {
     for (const [q, a] of cases) {
       await page.getByRole("button", { name: q + " " + a, exact: true }).tap();
     }
-    await expect(page.locator(".day-row.solved")).toHaveCount(4);
+    await expect(page.locator(".day-row.wd.solved")).toHaveCount(4);
     for (const [i, w] of ["Lauantai", "Sunnuntai", "Maanantai", "Tiistai"].entries()) await expect(page.locator(".day-big.right").nth(i)).toContainText(w);
   });
 
   test("weekday buttons show the full Finnish names", async ({ page }) => {
-    const today = page.locator(".day-row.today .day-btn");
+    const today = page.locator(".day-block.today .wd .day-btn");
     await expect(today.locator(".fi")).toHaveText(["Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai", "Sunnuntai"]);
     await expect(today.locator(".en")).toHaveText(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
   });
 
   test("right answer grows big and green, the other options go away", async ({ page }) => {
     await page.getByRole("button", { name: "Tänään on sunnuntai", exact: true }).tap();
-    const row = page.locator(".day-row.today");
+    const row = page.locator(".day-block.today .wd");
     await expect(row.locator(".day-big")).toHaveClass(/right/);
     await expect(row.locator(".day-big")).toContainText("✓ Sunnuntai");
     await expect(row.locator(".day-big")).toContainText("Sunday");
@@ -117,7 +117,7 @@ test.describe("calendar", () => {
 
   test("wrong answer pops up, plays the wrong sound, and the options stay", async ({ page }) => {
     await page.getByRole("button", { name: "Tänään on perjantai", exact: true }).tap();
-    const row = page.locator(".day-row.today");
+    const row = page.locator(".day-block.today .wd");
     await expect(row.locator(".day-big")).toHaveClass(/wrong/);
     await expect(row.locator(".day-big")).toContainText("Perjantai");
     expect(await page.evaluate(() => window.__pkjLastSound)).toBe("wrong");
@@ -134,6 +134,30 @@ test.describe("calendar", () => {
     await page.reload();
     await page.getByRole("tab", { name: "Oppilas" }).tap();
     await expect(page.getByRole("button", { name: "Äänet pois" })).toBeVisible();
+  });
+
+  test("five days: weekday and date for each, year for today", async ({ page }) => {
+    await expect(page.locator(".day-block")).toHaveCount(5);
+    const cases = [["Toissapäivänä oli", "perjantai", "18.12."], ["Eilen oli", "lauantai", "19.12."],
+                   ["Tänään on", "sunnuntai", "20.12."], ["Huomenna on", "maanantai", "21.12."], ["Ylihuomenna on", "tiistai", "22.12."]];
+    for (const [q, w, d] of cases) {
+      await page.getByRole("button", { name: q + " " + w, exact: true }).tap();
+      await page.getByRole("button", { name: q + " päivämäärä " + d, exact: true }).tap();
+    }
+    await expect(page.locator(".day-row.wd.solved")).toHaveCount(5);
+    await expect(page.locator(".day-row.dt.solved")).toHaveCount(5);
+    await expect(page.locator(".day-block.today .dt .day-big")).toContainText("20. joulukuuta");
+    await expect(page.locator(".day-block.today .dt .day-big")).toContainText("20 December");
+    await page.getByRole("button", { name: "Tänään vuosi 2026", exact: true }).tap();
+    await expect(page.locator(".day-row.yr")).toHaveClass(/solved/);
+    await expect(page.locator(".day-row.yr")).toHaveCount(1);
+  });
+
+  test("a wrong date keeps the options", async ({ page }) => {
+    await page.getByRole("button", { name: "Huomenna on päivämäärä 20.12.", exact: true }).tap();
+    const row = page.locator('.day-block[data-offset="1"] .dt');
+    await expect(row).not.toHaveClass(/solved/);
+    await expect(row.locator(".day-btn")).toHaveCount(5);
   });
 
   test("chosen weather is remembered for today", async ({ page }) => {
