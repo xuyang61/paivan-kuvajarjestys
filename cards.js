@@ -1,0 +1,28 @@
+// Starter picture library. Pictures are system emoji, so no image licences are needed.
+// Teachers can add Papunet pictures or their own photos in the app; those stay on the device.
+window.STARTER_CARDS = [
+  { id: "aamupiiri",   fi: "Aamupiiri",       en: "Morning circle", emoji: "🌞" },
+  { id: "aidinkieli",  fi: "Äidinkieli",      en: "Finnish",        emoji: "📖" },
+  { id: "matikka",     fi: "Matematiikka",    en: "Maths",          emoji: "🔢" },
+  { id: "kirjoitus",   fi: "Kirjoittaminen",  en: "Writing",        emoji: "✏️" },
+  { id: "englanti",    fi: "Englanti",        en: "English",        emoji: "🔤" },
+  { id: "ymparisto",   fi: "Ympäristöoppi",   en: "Environment",    emoji: "🌳" },
+  { id: "kuvis",       fi: "Kuvataide",       en: "Art",            emoji: "🎨" },
+  { id: "musiikki",    fi: "Musiikki",        en: "Music",          emoji: "🎵" },
+  { id: "liikunta",    fi: "Liikunta",        en: "PE",             emoji: "⚽" },
+  { id: "kasityo",     fi: "Käsityö",         en: "Crafts",         emoji: "🧶" },
+  { id: "tietokone",   fi: "Tietokone",       en: "Computer",       emoji: "💻" },
+  { id: "valitunti",   fi: "Välitunti",       en: "Break",          emoji: "🛝" },
+  { id: "ruokailu",    fi: "Ruokailu",        en: "Lunch",          emoji: "🍽️" },
+  { id: "valipala",    fi: "Välipala",        en: "Snack",          emoji: "🍎" },
+  { id: "kasienpesu",  fi: "Käsienpesu",      en: "Wash hands",     emoji: "🧼" },
+  { id: "wc",          fi: "WC",              en: "Toilet",         emoji: "🚻" },
+  { id: "lepo",        fi: "Lepohetki",       en: "Rest",           emoji: "😌" },
+  { id: "satu",        fi: "Satuhetki",       en: "Story time",     emoji: "📚" },
+  { id: "leikki",      fi: "Leikki",          en: "Play",           emoji: "🧸" },
+  { id: "ulkoilu",     fi: "Ulkoilu",         en: "Outdoors",       emoji: "🌤️" },
+  { id: "pukeminen",   fi: "Pukeminen",       en: "Get dressed",    emoji: "🧥" },
+  { id: "retki",       fi: "Retki",           en: "Trip",           emoji: "🚌" },
+  { id: "siivous",     fi: "Siivous",         en: "Tidy up",        emoji: "🧹" },
+  { id: "kotiin",      fi: "Kotiin",          en: "Home time",      emoji: "🏠" },
+];

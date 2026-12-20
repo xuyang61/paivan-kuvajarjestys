@@ -1,11 +1,12 @@
 :root {
   --bg: #fffdf8;
   --text: #1a1a1a;
+  --muted: #555;
   --accent: #1f4fa0;
   --accent-text: #ffffff;
   --card: #ffffff;
   --border: #2b2b2b;
-  --slot: #eef3fb;
+  --focus: #f2b705;
 }
 
 * { box-sizing: border-box; }
@@ -18,62 +19,84 @@ body {
   color: var(--text);
 }
 
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
-  border-bottom: 3px solid var(--border);
+button { font: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
+  outline: 4px solid var(--focus); outline-offset: 3px;
 }
 
+.topbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 16px; padding: 16px 24px; border-bottom: 3px solid var(--border);
+}
 .topbar h1 { margin: 0; font-size: 1.6rem; }
 
 .mode-switch { display: flex; gap: 12px; }
-
 .mode-switch button {
-  min-width: 140px;
-  min-height: 64px;
-  font-size: 1.2rem;
-  font-weight: 700;
+  min-width: 140px; min-height: 64px; font-size: 1.2rem; font-weight: 700;
+  border: 3px solid var(--accent); border-radius: 16px; background: var(--card); color: var(--accent);
+}
+.mode-switch button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+
+main { padding: 24px; max-width: 1200px; }
+
+h2 { margin: 0 0 8px; }
+.en { font-weight: 400; color: var(--muted); font-size: 0.75em; }
+.hint { font-size: 1rem; color: var(--muted); }
+
+.panel { margin-bottom: 28px; }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.secondary, .primary {
+  min-height: 52px; padding: 0 20px; border-radius: 12px; font-weight: 700;
   border: 3px solid var(--accent);
-  border-radius: 16px;
-  background: var(--card);
-  color: var(--accent);
-  cursor: pointer;
 }
+.secondary { background: var(--card); color: var(--accent); }
+.primary { background: var(--accent); color: var(--accent-text); }
 
-.mode-switch button[aria-selected="true"] {
-  background: var(--accent);
-  color: var(--accent-text);
+/* ---- cards ---- */
+.library { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+
+.card {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 10px; min-height: 150px;
+  background: var(--card); border: 3px solid var(--border); border-radius: 18px; text-align: center;
+  color: var(--text);
 }
+button.card:active { transform: scale(0.97); }
 
-.mode-switch button:focus-visible { outline: 4px solid #f2b705; outline-offset: 3px; }
+.pic { width: 80px; height: 80px; object-fit: contain; }
+.pic.emoji { font-size: 64px; line-height: 80px; width: auto; }
+.label-fi { font-weight: 700; font-size: 1.05rem; }
+.label-en { font-size: 0.85rem; color: var(--muted); }
+.credit { font-size: 0.65rem; color: var(--muted); }
 
-main { padding: 24px; }
-
-.hint { font-size: 1rem; }
-
-.placeholder-grid, .timeline {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 16px;
+/* ---- today (teacher) ---- */
+.today-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 14px; counter-reset: step; }
+.today-item { display: flex; flex-direction: column; align-items: center; gap: 6px; counter-increment: step; position: relative; }
+.today-item::before {
+  content: counter(step); position: absolute; top: -10px; left: -10px; z-index: 1;
+  width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem;
 }
-
-.card, .slot {
-  width: 160px;
-  height: 160px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  border-radius: 20px;
-  font-weight: 700;
+.card.small { width: 140px; min-height: 140px; }
+.tools { display: flex; gap: 6px; }
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 10px; border: 2px solid var(--border);
+  background: var(--card); font-size: 1.1rem;
 }
+.icon-btn:disabled { opacity: 0.3; cursor: default; }
 
-.card { background: var(--card); border: 3px solid var(--border); }
-.slot { background: var(--slot); border: 3px dashed var(--accent); color: var(--accent); font-size: 2rem; }
+/* ---- add form ---- */
+details summary { font-weight: 700; font-size: 1.1rem; cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; }
+#add-form { display: grid; gap: 12px; max-width: 520px; }
+#add-form label { display: grid; gap: 4px; font-size: 1rem; font-weight: 600; }
+#add-form input[type="text"] { min-height: 48px; font-size: 1rem; padding: 0 12px; border: 2px solid var(--border); border-radius: 10px; }
+
+/* ---- student ---- */
+.student-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 20px; }
+.card.big { width: 200px; min-height: 220px; }
+.card.big .pic { width: 120px; height: 120px; }
+.card.big .pic.emoji { font-size: 96px; line-height: 120px; }
+.card.big .label-fi { font-size: 1.4rem; }
 
 .footer { padding: 16px 24px; border-top: 1px solid #ccc; }

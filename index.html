@@ -16,31 +16,51 @@
   </header>
 
   <main>
+    <!-- TEACHER MODE -->
     <section id="view-teacher" class="view" data-testid="teacher-view">
-      <h2>Opettajan tila</h2>
-      <p class="hint">Täällä valmistellaan päivän ohjelma. (Tulossa: kuvapankki ja päivän järjestys.)</p>
-      <div class="placeholder-grid" aria-hidden="true">
-        <div class="card">Aamupiiri</div>
-        <div class="card">Matematiikka</div>
-        <div class="card">Ruokailu</div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Tänään <span class="en">Today</span></h2>
+          <button id="btn-clear" class="secondary">Tyhjennä päivä</button>
+        </div>
+        <p class="hint" id="today-empty">Napauta kuvaa kuvapankista lisätäksesi sen päivään.</p>
+        <ol id="today-list" class="today-list" data-testid="today-list"></ol>
       </div>
+
+      <div class="panel">
+        <h2>Kuvapankki <span class="en">Picture library</span></h2>
+        <div id="library" class="library" data-testid="library"></div>
+      </div>
+
+      <details class="panel" id="add-card">
+        <summary>➕ Lisää oma kuva <span class="en">Add your own picture</span></summary>
+        <p class="hint">
+          Lataa kuva esim. <a href="https://kuvapankki.papunet.net/" target="_blank" rel="noopener">Papunetin kuvapankista</a>
+          tai käytä omaa valokuvaa (ei oppilaiden kasvoja). Kuva tallentuu vain tälle laitteelle.
+        </p>
+        <form id="add-form">
+          <label>Kuva <input type="file" id="f-image" accept="image/*" required></label>
+          <label>Nimi suomeksi <input type="text" id="f-fi" required placeholder="esim. Uinti"></label>
+          <label>Name in English <input type="text" id="f-en" placeholder="e.g. Swimming"></label>
+          <label>Lähde / tekijä <input type="text" id="f-credit" placeholder="esim. Papunet, kuvittaja Elina Vanninen"></label>
+          <button type="submit" class="primary">Tallenna kuva</button>
+        </form>
+      </details>
     </section>
 
+    <!-- STUDENT MODE -->
     <section id="view-student" class="view" data-testid="student-view" hidden>
-      <h2>Oppilaan tila</h2>
-      <p class="hint">Täällä oppilas järjestää päivän kuvat. (Tulossa: aamupiirin järjestäminen.)</p>
-      <div class="timeline" aria-label="Aikajana">
-        <div class="slot">1</div>
-        <div class="slot">2</div>
-        <div class="slot">3</div>
-      </div>
+      <h2>Minun päiväni <span class="en">My day</span></h2>
+      <p class="hint" id="student-empty">Opettaja ei ole vielä tehnyt päivän järjestystä.</p>
+      <ol id="student-list" class="student-list" data-testid="student-list"></ol>
     </section>
   </main>
 
   <footer class="footer">
-    <small>Versio 0.1 · Vain opetuskäyttöön · Ei tallenna oppilastietoja</small>
+    <small>Versio 0.2 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
   </footer>
 
+  <script src="cards.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

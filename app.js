@@ -1,29 +1,209 @@
-// Päivän kuvajärjestys – step 1: page skeleton with Teacher / Student modes.
-// No data leaves the device. Only the chosen mode is remembered locally.
+// Päivän kuvajärjestys – step 2: picture library, teacher builds today's schedule.
+// Everything is stored only in this browser (localStorage). No pupil data, no network.
 
 (function () {
-  const STORAGE_KEY = "pkj.mode";
-  const buttons = document.querySelectorAll(".mode-switch button");
+  const KEY_MODE = "pkj.mode";
+  const KEY_TODAY = "pkj.today";
+  const KEY_CUSTOM = "pkj.customCards";
+
+  // ---------- storage helpers ----------
+  function load(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+
+  // ---------- state ----------
+  let customCards = load(KEY_CUSTOM, []);
+  let today = load(KEY_TODAY, []); // array of card ids, in order
+
+  function allCards() { return window.STARTER_CARDS.concat(customCards); }
+  function findCard(id) { return allCards().find((c) => c.id === id); }
+
+  // ---------- rendering ----------
+  function pictureEl(card) {
+    if (card.image) {
+      const img = document.createElement("img");
+      img.src = card.image;
+      img.alt = "";
+      img.className = "pic";
+      return img;
+    }
+    const span = document.createElement("span");
+    span.className = "pic emoji";
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = card.emoji;
+    return span;
+  }
+
+  function cardFace(card) {
+    const frag = document.createDocumentFragment();
+    frag.appendChild(pictureEl(card));
+    const fi = document.createElement("span");
+    fi.className = "label-fi";
+    fi.textContent = card.fi;
+    frag.appendChild(fi);
+    if (card.en) {
+      const en = document.createElement("span");
+      en.className = "label-en";
+      en.textContent = card.en;
+      frag.appendChild(en);
+    }
+    if (card.credit) {
+      const cr = document.createElement("span");
+      cr.className = "credit";
+      cr.textContent = card.credit;
+      frag.appendChild(cr);
+    }
+    return frag;
+  }
+
+  function renderLibrary() {
+    const lib = document.getElementById("library");
+    lib.innerHTML = "";
+    allCards().forEach((card) => {
+      const b = document.createElement("button");
+      b.className = "card";
+      b.dataset.id = card.id;
+      b.setAttribute("aria-label", "Lisää päivään: " + card.fi);
+      b.appendChild(cardFace(card));
+      b.addEventListener("click", () => { today.push(card.id); commit(); });
+      lib.appendChild(b);
+    });
+  }
+
+  function smallButton(text, label, onClick, disabled) {
+    const b = document.createElement("button");
+    b.className = "icon-btn";
+    b.textContent = text;
+    b.setAttribute("aria-label", label);
+    b.disabled = !!disabled;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function renderToday() {
+    const list = document.getElementById("today-list");
+    list.innerHTML = "";
+    today.forEach((id, i) => {
+      const card = findCard(id);
+      if (!card) return;
+      const li = document.createElement("li");
+      li.className = "today-item";
+      const face = document.createElement("div");
+      face.className = "card small";
+      face.appendChild(cardFace(card));
+      li.appendChild(face);
+      const tools = document.createElement("div");
+      tools.className = "tools";
+      tools.appendChild(smallButton("▲", "Siirrä ylös: " + card.fi, () => move(i, -1), i === 0));
+      tools.appendChild(smallButton("▼", "Siirrä alas: " + card.fi, () => move(i, 1), i === today.length - 1));
+      tools.appendChild(smallButton("✕", "Poista: " + card.fi, () => { today.splice(i, 1); commit(); }));
+      li.appendChild(tools);
+      list.appendChild(li);
+    });
+    document.getElementById("today-empty").hidden = today.length > 0;
+  }
+
+  function renderStudent() {
+    const list = document.getElementById("student-list");
+    list.innerHTML = "";
+    today.forEach((id) => {
+      const card = findCard(id);
+      if (!card) return;
+      const li = document.createElement("li");
+      li.className = "card big";
+      li.appendChild(cardFace(card));
+      list.appendChild(li);
+    });
+    document.getElementById("student-empty").hidden = today.length > 0;
+  }
+
+  function move(i, dir) {
+    const j = i + dir;
+    if (j < 0 || j >= today.length) return;
+    [today[i], today[j]] = [today[j], today[i]];
+    commit();
+  }
+
+  function commit() {
+    save(KEY_TODAY, today);
+    renderToday();
+    renderStudent();
+  }
+
+  // ---------- add own picture ----------
+  function resizeImage(file, maxSize) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = reject;
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = reject;
+        img.onload = () => {
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById("add-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const file = document.getElementById("f-image").files[0];
+    const fi = document.getElementById("f-fi").value.trim();
+    if (!file || !fi) return;
+    const image = await resizeImage(file, 300);
+    const card = {
+      id: "own-" + Date.now(),
+      fi,
+      en: document.getElementById("f-en").value.trim(),
+      credit: document.getElementById("f-credit").value.trim(),
+      image,
+    };
+    customCards.push(card);
+    if (!save(KEY_CUSTOM, customCards)) {
+      customCards.pop();
+      alert("Laitteen tallennustila on täynnä. Poista vanhoja kuvia.");
+      return;
+    }
+    ev.target.reset();
+    renderLibrary();
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", () => { today = []; commit(); });
+
+  // ---------- modes ----------
+  const modeButtons = document.querySelectorAll(".mode-switch button");
   const views = {
     teacher: document.getElementById("view-teacher"),
     student: document.getElementById("view-student"),
   };
-
-  function readMode() {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved === "student" ? "student" : "teacher";
-    } catch (e) {
-      return "teacher";
-    }
-  }
-
   function setMode(mode) {
     Object.entries(views).forEach(([name, el]) => { el.hidden = name !== mode; });
-    buttons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
-    try { localStorage.setItem(STORAGE_KEY, mode); } catch (e) { /* storage may be unavailable */ }
+    modeButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.mode === mode)));
+    try { localStorage.setItem(KEY_MODE, mode); } catch (e) { /* ignore */ }
   }
+  modeButtons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
 
-  buttons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
-  setMode(readMode());
+  // ---------- start ----------
+  renderLibrary();
+  commit();
+  let savedMode = "teacher";
+  try { savedMode = localStorage.getItem(KEY_MODE) === "student" ? "student" : "teacher"; } catch (e) { /* ignore */ }
+  setMode(savedMode);
 })();
