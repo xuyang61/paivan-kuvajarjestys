@@ -31,6 +31,8 @@
     return '<span class="fi">' + fi + '</span> <span class="en">' + en + "</span>";
   }
 
+  function cap(w) { return w.charAt(0).toUpperCase() + w.slice(1); }
+
   function dayName(offset) {
     const d = new Date();
     d.setDate(d.getDate() + offset);
@@ -131,7 +133,7 @@
       ORDER.forEach((wd) => {
         const b = document.createElement("button");
         b.className = "day-btn";
-        b.innerHTML = bi(wd, EN_DAYS[wd]);
+        b.innerHTML = bi(cap(wd), EN_DAYS[wd]);
         b.setAttribute("aria-label", q.label + " " + wd);
         b.addEventListener("click", () => {
           if (row.classList.contains("solved")) return;
@@ -140,14 +142,14 @@
           big.className = "day-big";
           void big.offsetWidth;            // restart the pop-up animation
           if (wd === answer) {
-            big.innerHTML = "✓ " + bi(wd, EN_DAYS[wd]);
+            big.innerHTML = "✓ " + bi(cap(wd), EN_DAYS[wd]);
             big.classList.add("pop", "right");
             row.classList.add("solved");
             btns.classList.add("leaving");
             setTimeout(() => { btns.hidden = true; }, 400);
             play("right");
           } else {
-            big.innerHTML = bi(wd, EN_DAYS[wd]);
+            big.innerHTML = bi(cap(wd), EN_DAYS[wd]);
             big.classList.add("pop", "wrong");
             b.classList.add("tried");
             play("wrong");

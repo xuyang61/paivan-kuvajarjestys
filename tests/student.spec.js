@@ -96,12 +96,12 @@ test.describe("calendar", () => {
       await page.getByRole("button", { name: q + " " + a, exact: true }).tap();
     }
     await expect(page.locator(".day-row.solved")).toHaveCount(4);
-    for (const [i, w] of ["lauantai", "sunnuntai", "maanantai", "tiistai"].entries()) await expect(page.locator(".day-big.right").nth(i)).toContainText(w);
+    for (const [i, w] of ["Lauantai", "Sunnuntai", "Maanantai", "Tiistai"].entries()) await expect(page.locator(".day-big.right").nth(i)).toContainText(w);
   });
 
   test("weekday buttons show the full Finnish names", async ({ page }) => {
     const today = page.locator(".day-row.today .day-btn");
-    await expect(today.locator(".fi")).toHaveText(["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"]);
+    await expect(today.locator(".fi")).toHaveText(["Maanantai", "Tiistai", "Keskiviikko", "Torstai", "Perjantai", "Lauantai", "Sunnuntai"]);
     await expect(today.locator(".en")).toHaveText(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
   });
 
@@ -109,7 +109,7 @@ test.describe("calendar", () => {
     await page.getByRole("button", { name: "Tänään on sunnuntai", exact: true }).tap();
     const row = page.locator(".day-row.today");
     await expect(row.locator(".day-big")).toHaveClass(/right/);
-    await expect(row.locator(".day-big")).toContainText("✓ sunnuntai");
+    await expect(row.locator(".day-big")).toContainText("✓ Sunnuntai");
     await expect(row.locator(".day-big")).toContainText("Sunday");
     await expect(row.locator(".day-buttons")).toBeHidden();
     expect(await page.evaluate(() => window.__pkjLastSound)).toBe("right");
@@ -119,7 +119,7 @@ test.describe("calendar", () => {
     await page.getByRole("button", { name: "Tänään on perjantai", exact: true }).tap();
     const row = page.locator(".day-row.today");
     await expect(row.locator(".day-big")).toHaveClass(/wrong/);
-    await expect(row.locator(".day-big")).toContainText("perjantai");
+    await expect(row.locator(".day-big")).toContainText("Perjantai");
     expect(await page.evaluate(() => window.__pkjLastSound)).toBe("wrong");
     await expect(row).not.toHaveClass(/solved/);
     await expect(row.locator(".day-btn")).toHaveCount(7);
