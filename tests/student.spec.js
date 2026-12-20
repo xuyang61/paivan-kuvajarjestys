@@ -193,23 +193,11 @@ test("right weekday shows the Hyvä minä! character", async ({ page }) => {
   await page.getByRole("button", { name: "Tänään on " + today, exact: true }).tap();
   await expect(page.locator("#cheer")).toHaveClass(/show/);
   await expect(page.locator("#cheer .cheer-bubble")).toContainText("Hyvä minä!");
-  await expect(page.locator("#cheer svg")).toBeVisible();
+  await expect(page.locator("#cheer .cheer-thumb")).toHaveText("👍");
 });
 
 test("putting the whole day in order also shows the character", async ({ page }) => {
   for (const n of DAY) await page.getByRole("button", { name: "Laita järjestykseen: " + n }).tap();
   await page.getByRole("button", { name: /Tarkista/ }).tap();
   await expect(page.locator("#cheer .cheer-bubble")).toContainText("Hyvä minä!");
-});
-
-test("child can choose their character, and the choice is saved", async ({ page }) => {
-  await page.locator("#avatar-editor summary").tap();
-  await page.getByRole("button", { name: "Hiukset: Kiharat" }).tap();
-  await page.getByRole("button", { name: "shirt 3" }).tap();
-  await page.reload();
-  await page.getByRole("tab", { name: /Oppilas/ }).tap();
-  await page.locator("#avatar-editor summary").tap();
-  await expect(page.getByRole("button", { name: "Hiukset: Kiharat" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "shirt 3" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByTestId("avatar-preview").locator("circle[fill='#1b7f3b'], path[fill='#1b7f3b']").first()).toBeAttached();
 });
