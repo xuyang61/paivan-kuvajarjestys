@@ -45,6 +45,51 @@
     };
   }
 
+  // ---------- sounds (Web Audio, no files needed) ----------
+  const KEY_SOUND = "pkj.sound";
+  let audioCtx = null;
+  function soundOn() {
+    try { return localStorage.getItem(KEY_SOUND) !== "off"; } catch (e) { return true; }
+  }
+  function beep(freq, start, dur, type, gain) {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    const t = audioCtx.currentTime + start;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function play(name) {
+    window.__pkjLastSound = name; // used by tests
+    if (!soundOn()) return;
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (name === "wrong") {            // "dut-dut": two short low tones
+        beep(200, 0, 0.13, "square", 0.12);
+        beep(170, 0.18, 0.16, "square", 0.12);
+      } else {                           // right: soft rising chime
+        beep(660, 0, 0.18, "sine", 0.2);
+        beep(880, 0.14, 0.3, "sine", 0.2);
+      }
+    } catch (e) { /* audio not available */ }
+  }
+  function renderSoundToggle() {
+    const b = document.getElementById("btn-sound");
+    if (!b) return;
+    const on = soundOn();
+    b.textContent = on ? "🔊" : "🔇";
+    b.setAttribute("aria-label", on ? "Äänet päällä" : "Äänet pois");
+    b.setAttribute("aria-pressed", String(on));
+    b.onclick = () => {
+      try { localStorage.setItem(KEY_SOUND, on ? "off" : "on"); } catch (e) { /* ignore */ }
+      renderSoundToggle();
+    };
+  }
+
+  // ---------- weekday questions ----------
   function renderQuestions() {
     const box = document.getElementById("day-questions");
     box.innerHTML = "";
@@ -53,29 +98,49 @@
       const row = document.createElement("div");
       row.className = "day-row" + (q.offset === 0 ? " today" : "");
       row.dataset.offset = String(q.offset);
+
       const lab = document.createElement("div");
       lab.className = "day-label";
-      lab.innerHTML = "<strong></strong> <span class='en'></span> <span class='day-answer' aria-live='polite'></span>";
+      lab.innerHTML = "<strong></strong> <span class='en'></span>";
       lab.querySelector("strong").textContent = q.label;
       lab.querySelector(".en").textContent = q.en;
       row.appendChild(lab);
+
+      // the big chosen answer that pops up
+      const big = document.createElement("div");
+      big.className = "day-big";
+      big.hidden = true;
+      big.setAttribute("role", "status");
+      big.setAttribute("aria-live", "polite");
+      row.appendChild(big);
+
       const btns = document.createElement("div");
       btns.className = "day-buttons";
+      let hideTimer = null;
       ORDER.forEach((wd) => {
         const b = document.createElement("button");
         b.className = "day-btn";
-        b.textContent = SHORT[wd];
+        b.textContent = wd;
         b.setAttribute("aria-label", q.label + " " + wd);
         b.addEventListener("click", () => {
+          if (row.classList.contains("solved")) return;
+          clearTimeout(hideTimer);
+          big.hidden = false;
+          big.className = "day-big";
+          void big.offsetWidth;            // restart the pop-up animation
           if (wd === answer) {
-            btns.querySelectorAll(".day-btn").forEach((x) => x.classList.remove("wrong"));
-            b.classList.add("right");
+            big.textContent = "✓ " + wd;
+            big.classList.add("pop", "right");
             row.classList.add("solved");
-            lab.querySelector(".day-answer").textContent = "✓ " + wd;
+            btns.classList.add("leaving");
+            setTimeout(() => { btns.hidden = true; }, 400);
+            play("right");
           } else {
-            b.classList.remove("wrong");
-            void b.offsetWidth; // restart the gentle shake
-            b.classList.add("wrong");
+            big.textContent = wd;
+            big.classList.add("pop", "wrong");
+            b.classList.add("tried");
+            play("wrong");
+            hideTimer = setTimeout(() => { big.hidden = true; }, 1200);
           }
         });
         btns.appendChild(b);
@@ -108,7 +173,7 @@
   }
 
   window.PKJCalendar = {
-    render() { renderDate(); renderQuestions(); renderWeather(); },
+    render() { renderSoundToggle(); renderDate(); renderQuestions(); renderWeather(); },
   };
   document.addEventListener("DOMContentLoaded", () => window.PKJCalendar.render());
 })();

@@ -94,14 +94,44 @@ test.describe("calendar", () => {
     const cases = [["Eilen oli", "lauantai"], ["Tänään on", "sunnuntai"], ["Huomenna on", "maanantai"], ["Ylihuomenna on", "tiistai"]];
     for (const [q, a] of cases) {
       await page.getByRole("button", { name: q + " " + a, exact: true }).tap();
-      await expect(page.getByRole("button", { name: q + " " + a, exact: true })).toHaveClass(/right/);
     }
     await expect(page.locator(".day-row.solved")).toHaveCount(4);
+    await expect(page.locator(".day-big.right")).toHaveText(["✓ lauantai", "✓ sunnuntai", "✓ maanantai", "✓ tiistai"]);
   });
 
-  test("a wrong weekday is not marked right", async ({ page }) => {
+  test("weekday buttons show the full Finnish names", async ({ page }) => {
+    const today = page.locator(".day-row.today .day-btn");
+    await expect(today).toHaveText(["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"]);
+  });
+
+  test("right answer grows big and green, the other options go away", async ({ page }) => {
+    await page.getByRole("button", { name: "Tänään on sunnuntai", exact: true }).tap();
+    const row = page.locator(".day-row.today");
+    await expect(row.locator(".day-big")).toHaveClass(/right/);
+    await expect(row.locator(".day-big")).toHaveText("✓ sunnuntai");
+    await expect(row.locator(".day-buttons")).toBeHidden();
+    expect(await page.evaluate(() => window.__pkjLastSound)).toBe("right");
+  });
+
+  test("wrong answer pops up, plays the wrong sound, and the options stay", async ({ page }) => {
     await page.getByRole("button", { name: "Tänään on perjantai", exact: true }).tap();
-    await expect(page.locator(".day-row.today")).not.toHaveClass(/solved/);
+    const row = page.locator(".day-row.today");
+    await expect(row.locator(".day-big")).toHaveClass(/wrong/);
+    await expect(row.locator(".day-big")).toHaveText("perjantai");
+    expect(await page.evaluate(() => window.__pkjLastSound)).toBe("wrong");
+    await expect(row).not.toHaveClass(/solved/);
+    await expect(row.locator(".day-btn")).toHaveCount(7);
+    await expect(row.locator(".day-buttons")).toBeVisible();
+    await expect(row.locator(".day-big")).toBeHidden({ timeout: 3000 });
+    await page.getByRole("button", { name: "Tänään on sunnuntai", exact: true }).tap();
+    await expect(row).toHaveClass(/solved/);
+  });
+
+  test("sound can be turned off and stays off", async ({ page }) => {
+    await page.getByRole("button", { name: "Äänet päällä" }).tap();
+    await page.reload();
+    await page.getByRole("tab", { name: "Oppilas" }).tap();
+    await expect(page.getByRole("button", { name: "Äänet pois" })).toBeVisible();
   });
 
   test("chosen weather is remembered for today", async ({ page }) => {
