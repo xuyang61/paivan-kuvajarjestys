@@ -223,3 +223,11 @@ h3 { margin: 24px 0 8px; }
   content: counter(slotnum); min-width: 36px; height: 36px; margin: auto 10px auto 0; border-radius: 50%;
   background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700;
 }
+
+/* small English text on blue / green backgrounds: plain white, full strength */
+.mode-switch button[aria-selected="true"] .en,
+.sub-switch button[aria-selected="true"] .en,
+.primary .en,
+.day-big.right .en {
+  color: #ffffff; opacity: 1;
+}
