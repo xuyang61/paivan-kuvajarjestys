@@ -47,12 +47,12 @@
     const frag = document.createDocumentFragment();
     frag.appendChild(pictureEl(card));
     const fi = document.createElement("span");
-    fi.className = "label-fi";
+    fi.className = "label-fi fi" + (card.en ? "" : " keep");
     fi.textContent = card.fi;
     frag.appendChild(fi);
     if (card.en) {
       const en = document.createElement("span");
-      en.className = "label-en";
+      en.className = "label-en en";
       en.textContent = card.en;
       frag.appendChild(en);
     }
@@ -134,9 +134,9 @@
     renderCircle();
   }
 
-  function setFeedback(text, kind) {
+  function setFeedback(html, kind) {
     const f = document.getElementById("feedback");
-    f.textContent = text;
+    f.innerHTML = html; // only our own fixed texts
     f.className = "feedback" + (kind ? " " + kind : "");
   }
 
@@ -198,10 +198,10 @@
     });
     renderCircle();
     if (wrong === 0) {
-      setFeedback("Hienoa! Päivä on oikeassa järjestyksessä. 🎉", "ok");
+      setFeedback('<span class="fi">Hienoa! Päivä on oikeassa järjestyksessä.</span> <span class="en">Great! The day is in the right order.</span> 🎉', "ok");
       document.querySelectorAll("#slots .slot").forEach((s) => s.classList.add("correct"));
     } else {
-      setFeedback("Melkein! Kokeile vielä näitä kuvia. 💪", "try");
+      setFeedback('<span class="fi">Melkein! Kokeile vielä näitä kuvia.</span> <span class="en">Almost! Try these pictures again.</span> 💪', "try");
     }
   }
 
@@ -223,7 +223,7 @@
     }
 
     if (step < today.length) put(now, today[step]);
-    else if (today.length) now.innerHTML = '<div class="card big done-card"><span class="pic emoji">🏁</span><span class="label-fi">Päivä on valmis!</span><span class="label-en">All done!</span></div>';
+    else if (today.length) now.innerHTML = '<div class="card big done-card"><span class="pic emoji">🏁</span><span class="label-fi fi">Päivä on valmis!</span><span class="label-en en">All done!</span></div>';
     if (step + 1 < today.length) put(next, today[step + 1]);
 
     document.getElementById("btn-done").disabled = step >= today.length;
@@ -343,6 +343,21 @@
     try { localStorage.setItem(KEY_MODE, mode); } catch (e) { /* ignore */ }
   }
   modeButtons.forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  // ---------- language: FI / FI+EN / EN ----------
+  const KEY_LANG = "pkj.lang";
+  const langButtons = document.querySelectorAll(".lang-switch button");
+  function setLang(lang) {
+    document.body.classList.remove("lang-fi", "lang-both", "lang-en");
+    document.body.classList.add("lang-" + lang);
+    document.documentElement.lang = lang === "en" ? "en" : "fi";
+    langButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    try { localStorage.setItem(KEY_LANG, lang); } catch (e) { /* ignore */ }
+  }
+  langButtons.forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  let savedLang = "both";
+  try { savedLang = localStorage.getItem(KEY_LANG) || "both"; } catch (e) { /* ignore */ }
+  setLang(["fi", "both", "en"].includes(savedLang) ? savedLang : "both");
 
   // ---------- start ----------
   renderLibrary();

@@ -81,7 +81,7 @@ test("teacher can add an own picture with credit, and it is saved", async ({ pag
   await page.fill("#f-fi", "Uinti");
   await page.fill("#f-en", "Swimming");
   await page.fill("#f-credit", "Papunet, testikuva");
-  await page.getByRole("button", { name: "Tallenna kuva" }).click();
+  await page.getByRole("button", { name: /Tallenna kuva/ }).click();
   const own = page.getByRole("button", { name: "Lisää päivään: Uinti" });
   await expect(own).toBeVisible();
   await expect(own.locator("img")).toHaveAttribute("src", /^data:image\/jpeg/);
@@ -92,6 +92,6 @@ test("teacher can add an own picture with credit, and it is saved", async ({ pag
 
 test("clear day empties today's schedule", async ({ page }) => {
   await page.getByRole("button", { name: "Lisää päivään: Välitunti" }).tap();
-  await page.getByRole("button", { name: "Tyhjennä päivä" }).tap();
+  await page.getByRole("button", { name: /Tyhjennä päivä/ }).tap();
   await expect(page.getByTestId("today-list").locator("li")).toHaveCount(0);
 });

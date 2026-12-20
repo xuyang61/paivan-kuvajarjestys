@@ -34,3 +34,30 @@ test("mode buttons are large enough to tap (at least 64 px high)", async ({ page
     expect(box.height).toBeGreaterThanOrEqual(64);
   }
 });
+
+test("language switch: FI+EN by default, FI only, EN only, remembered", async ({ page }) => {
+  await page.goto(PAGE);
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  const fi = page.locator("#btn-teacher .fi");
+  const en = page.locator("#btn-teacher .en");
+  await expect(fi).toBeVisible();
+  await expect(en).toBeVisible();
+  await page.getByRole("button", { name: "FI", exact: true }).tap();
+  await expect(en).toBeHidden();
+  await page.getByRole("button", { name: "EN", exact: true }).tap();
+  await expect(fi).toBeHidden();
+  await expect(en).toHaveText("Teacher");
+  await page.reload();
+  await expect(fi).toBeHidden();
+});
+
+test("every library card shows Finnish and English", async ({ page }) => {
+  await page.goto(PAGE);
+  const cards = page.getByTestId("library").locator(".card");
+  const n = await cards.count();
+  for (let i = 0; i < n; i++) {
+    await expect(cards.nth(i).locator(".label-fi")).toBeVisible();
+    await expect(cards.nth(i).locator(".label-en")).toBeVisible();
+  }
+});

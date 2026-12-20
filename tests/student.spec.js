@@ -25,7 +25,7 @@ test("morning circle hands out the day's pictures shuffled", async ({ page }) =>
 
 test("child puts the day in the right order and gets praise", async ({ page }) => {
   for (const n of DAY) await page.getByRole("button", { name: "Laita järjestykseen: " + n }).tap();
-  await page.getByRole("button", { name: "Tarkista ✔" }).tap();
+  await page.getByRole("button", { name: /Tarkista/ }).tap();
   await expect(page.locator("#feedback")).toContainText("Hienoa");
   await expect(page.getByTestId("pool").locator(".card")).toHaveCount(0);
 });
@@ -33,7 +33,7 @@ test("child puts the day in the right order and gets praise", async ({ page }) =
 test("wrong places go back to the pictures, right ones stay", async ({ page }) => {
   const order = ["Aamupiiri", "Ruokailu", "Välitunti", "Matematiikka"];
   for (const n of order) await page.getByRole("button", { name: "Laita järjestykseen: " + n }).tap();
-  await page.getByRole("button", { name: "Tarkista ✔" }).tap();
+  await page.getByRole("button", { name: /Tarkista/ }).tap();
   await expect(page.locator("#feedback")).toContainText("Melkein");
   await expect(page.getByTestId("slots").locator(".label-fi")).toHaveText(["Aamupiiri", "Välitunti"]);
   await expect(page.getByTestId("pool").locator(".label-fi")).toHaveCount(2);
@@ -43,32 +43,32 @@ test("tapping a placed picture takes it back out", async ({ page }) => {
   await page.getByRole("button", { name: "Laita järjestykseen: Ruokailu" }).tap();
   await page.getByRole("button", { name: "Ota pois: Ruokailu" }).tap();
   await expect(page.getByTestId("pool").locator(".card")).toHaveCount(4);
-  await expect(page.getByRole("button", { name: "Tarkista ✔" })).toBeHidden();
+  await expect(page.getByRole("button", { name: /Tarkista/ })).toBeHidden();
 });
 
 test("Now/Next moves forward with Valmis and is remembered", async ({ page }) => {
   await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
   await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Aamupiiri");
   await expect(page.getByTestId("next").locator(".label-fi")).toHaveText("Matematiikka");
-  await page.getByRole("button", { name: "Valmis ✓" }).tap();
+  await page.getByRole("button", { name: /Valmis/ }).tap();
   await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Matematiikka");
   await page.reload();
   await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
   await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Matematiikka");
-  await page.getByRole("button", { name: "↩ Takaisin" }).tap();
+  await page.getByRole("button", { name: /Takaisin/ }).tap();
   await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Aamupiiri");
 });
 
 test("after the last activity the day shows as done", async ({ page }) => {
   await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
-  for (let i = 0; i < DAY.length; i++) await page.getByRole("button", { name: "Valmis ✓" }).tap();
+  for (let i = 0; i < DAY.length; i++) await page.getByRole("button", { name: /Valmis/ }).tap();
   await expect(page.getByTestId("now")).toContainText("Päivä on valmis");
-  await expect(page.getByRole("button", { name: "Valmis ✓" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /Valmis/ })).toBeDisabled();
 });
 
 test("teacher changing the day starts Now/Next from the beginning", async ({ page }) => {
   await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
-  await page.getByRole("button", { name: "Valmis ✓" }).tap();
+  await page.getByRole("button", { name: /Valmis/ }).tap();
   await page.getByRole("tab", { name: "Opettaja" }).tap();
   await page.getByRole("button", { name: "Lisää päivään: Kotiin" }).tap();
   await page.getByRole("tab", { name: "Oppilas" }).tap();
@@ -86,8 +86,8 @@ test.describe("calendar", () => {
 
   test("shows today's date in Finnish when the teacher reveals it", async ({ page }) => {
     await expect(page.getByTestId("date-text")).toBeHidden();
-    await page.getByRole("button", { name: "Näytä päivämäärä" }).tap();
-    await expect(page.getByTestId("date-text")).toHaveText("Sunnuntai 20. joulukuuta 2026");
+    await page.getByRole("button", { name: /Näytä päivämäärä/ }).tap();
+    await expect(page.getByTestId("date-text")).toContainText("Sunnuntai 20. joulukuuta 2026");
   });
 
   test("yesterday, today, tomorrow and the day after tomorrow", async ({ page }) => {
@@ -96,19 +96,21 @@ test.describe("calendar", () => {
       await page.getByRole("button", { name: q + " " + a, exact: true }).tap();
     }
     await expect(page.locator(".day-row.solved")).toHaveCount(4);
-    await expect(page.locator(".day-big.right")).toHaveText(["✓ lauantai", "✓ sunnuntai", "✓ maanantai", "✓ tiistai"]);
+    for (const [i, w] of ["lauantai", "sunnuntai", "maanantai", "tiistai"].entries()) await expect(page.locator(".day-big.right").nth(i)).toContainText(w);
   });
 
   test("weekday buttons show the full Finnish names", async ({ page }) => {
     const today = page.locator(".day-row.today .day-btn");
-    await expect(today).toHaveText(["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"]);
+    await expect(today.locator(".fi")).toHaveText(["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"]);
+    await expect(today.locator(".en")).toHaveText(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
   });
 
   test("right answer grows big and green, the other options go away", async ({ page }) => {
     await page.getByRole("button", { name: "Tänään on sunnuntai", exact: true }).tap();
     const row = page.locator(".day-row.today");
     await expect(row.locator(".day-big")).toHaveClass(/right/);
-    await expect(row.locator(".day-big")).toHaveText("✓ sunnuntai");
+    await expect(row.locator(".day-big")).toContainText("✓ sunnuntai");
+    await expect(row.locator(".day-big")).toContainText("Sunday");
     await expect(row.locator(".day-buttons")).toBeHidden();
     expect(await page.evaluate(() => window.__pkjLastSound)).toBe("right");
   });
@@ -117,7 +119,7 @@ test.describe("calendar", () => {
     await page.getByRole("button", { name: "Tänään on perjantai", exact: true }).tap();
     const row = page.locator(".day-row.today");
     await expect(row.locator(".day-big")).toHaveClass(/wrong/);
-    await expect(row.locator(".day-big")).toHaveText("perjantai");
+    await expect(row.locator(".day-big")).toContainText("perjantai");
     expect(await page.evaluate(() => window.__pkjLastSound)).toBe("wrong");
     await expect(row).not.toHaveClass(/solved/);
     await expect(row.locator(".day-btn")).toHaveCount(7);

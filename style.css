@@ -19,7 +19,7 @@ body {
   color: var(--text);
 }
 
-button { font: inherit; cursor: pointer; }
+button { font: inherit; cursor: pointer; color: var(--text); -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visible {
   outline: 4px solid var(--focus); outline-offset: 3px;
 }
@@ -40,7 +40,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 main { padding: 24px; max-width: 1200px; }
 
 h2 { margin: 0 0 8px; }
-.en { font-weight: 400; color: var(--muted); font-size: 0.75em; }
+/* ---- bilingual: Finnish big, English small, in the same element ---- */
+.en { font-weight: 400; color: var(--muted); font-size: 0.72em; }
+button .en, .card .en, .day-big .en, .weather-btn .en, .feedback .en, .date-text .en {
+  display: block; color: inherit; opacity: 0.75; font-weight: 500; line-height: 1.2;
+}
+.topbar h1 .en { font-size: 0.55em; display: block; }
+body.lang-fi .en { display: none !important; }
+body.lang-en .fi:not(.keep) { display: none !important; }
+body.lang-en .en { font-size: inherit; color: inherit; opacity: 1; font-weight: inherit; }
+body.lang-en .label-en { font-weight: 700; font-size: 1.05rem; }
+.top-controls { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.lang-switch { display: flex; border: 2px solid var(--accent); border-radius: 12px; overflow: hidden; }
+.lang-switch button { min-height: 48px; padding: 0 12px; border: 0; background: var(--card); color: var(--accent); font-weight: 700; font-size: 0.95rem; }
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .hint { font-size: 1rem; color: var(--muted); }
 
 .panel { margin-bottom: 28px; }
@@ -151,6 +164,8 @@ h3 { margin: 24px 0 8px; }
 
 .date-box { margin-bottom: 12px; }
 .date-text { font-size: 1.5rem; font-weight: 700; margin: 10px 0 0; }
+.date-text .en { font-size: 0.7em; }
+.day-big .en { font-size: 0.5em; }
 
 .day-row { padding: 10px 0; border-top: 1px solid #ddd; }
 .day-row.today { background: #fff7d6; border-radius: 12px; padding: 10px; }
@@ -159,13 +174,13 @@ h3 { margin: 24px 0 8px; }
 .day-buttons[hidden] { display: none; }
 .day-buttons.leaving { opacity: 0; transform: scale(0.9); }
 .day-btn {
-  min-height: 52px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--border);
+  min-height: 60px; padding: 4px 12px; color: var(--text); border-radius: 12px; border: 2px solid var(--border);
   background: var(--card); font-weight: 700; font-size: 1rem;
 }
 .day-btn.tried { border-style: dashed; color: var(--muted); }
 
 .day-big {
-  display: inline-flex; align-items: center; gap: 10px; margin: 4px 0 10px;
+  display: inline-block; text-align: center; margin: 4px 0 10px;
   padding: 14px 28px; border-radius: 18px; font-size: 2rem; font-weight: 800;
   border: 4px solid var(--border); background: var(--card);
 }
@@ -184,11 +199,12 @@ h3 { margin: 24px 0 8px; }
 
 .weather { display: flex; flex-wrap: wrap; gap: 8px; }
 .weather-btn {
-  width: 96px; min-height: 96px; border-radius: 14px; border: 2px solid var(--border); background: var(--card);
+  width: 100px; min-height: 108px; border-radius: 14px; border: 2px solid var(--border); background: var(--card);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px;
 }
 .weather-btn .w-emoji { font-size: 40px; }
-.weather-btn .w-label { font-size: 0.8rem; }
+.weather-btn .w-label { font-size: 0.8rem; font-weight: 700; }
+.weather-btn .w-label-en { font-size: 0.7rem; }
 .weather-btn.chosen { border: 4px solid var(--accent); background: #eef3fb; }
 
 /* right side: one vertical line, top to bottom */

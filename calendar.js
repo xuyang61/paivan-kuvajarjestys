@@ -4,6 +4,10 @@
   const WEEKDAYS = ["sunnuntai", "maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai"];
   const SHORT = { maanantai: "ma", tiistai: "ti", keskiviikko: "ke", torstai: "to", perjantai: "pe", lauantai: "la", sunnuntai: "su" };
   const ORDER = ["maanantai", "tiistai", "keskiviikko", "torstai", "perjantai", "lauantai", "sunnuntai"];
+  const EN_DAYS = { maanantai: "Monday", tiistai: "Tuesday", keskiviikko: "Wednesday", torstai: "Thursday",
+                    perjantai: "Friday", lauantai: "Saturday", sunnuntai: "Sunday" };
+  const EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
+                     "September", "October", "November", "December"];
   const MONTHS = ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta",
                   "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"];
   const QUESTIONS = [
@@ -13,14 +17,19 @@
     { offset: 2,  label: "Ylihuomenna on",  en: "The day after tomorrow is" },
   ];
   const WEATHER = [
-    { id: "aurinko", fi: "Aurinkoista", emoji: "☀️" },
-    { id: "pilvi",   fi: "Pilvistä",    emoji: "☁️" },
-    { id: "sade",    fi: "Sataa vettä", emoji: "🌧️" },
-    { id: "lumi",    fi: "Sataa lunta", emoji: "🌨️" },
-    { id: "tuuli",   fi: "Tuulista",    emoji: "💨" },
-    { id: "sumu",    fi: "Sumuista",    emoji: "🌫️" },
+    { id: "aurinko", fi: "Aurinkoista", en: "Sunny",  emoji: "☀️" },
+    { id: "pilvi",   fi: "Pilvistä",    en: "Cloudy", emoji: "☁️" },
+    { id: "sade",    fi: "Sataa vettä", en: "Rainy",  emoji: "🌧️" },
+    { id: "lumi",    fi: "Sataa lunta", en: "Snowy",  emoji: "🌨️" },
+    { id: "tuuli",   fi: "Tuulista",    en: "Windy",  emoji: "💨" },
+    { id: "sumu",    fi: "Sumuista",    en: "Foggy",  emoji: "🌫️" },
   ];
   const KEY_WEATHER = "pkj.weather";
+
+  // Finnish big + English small, both in the same element. Only our own fixed texts go in here.
+  function bi(fi, en) {
+    return '<span class="fi">' + fi + '</span> <span class="en">' + en + "</span>";
+  }
 
   function dayName(offset) {
     const d = new Date();
@@ -36,13 +45,15 @@
     const d = new Date();
     const text = document.getElementById("date-text");
     const name = WEEKDAYS[d.getDay()];
-    text.textContent = name.charAt(0).toUpperCase() + name.slice(1) + " " +
-      d.getDate() + ". " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+    const fi = name.charAt(0).toUpperCase() + name.slice(1) + " " + d.getDate() + ". " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+    const en = EN_DAYS[name] + " " + d.getDate() + " " + EN_MONTHS[d.getMonth()] + " " + d.getFullYear();
+    text.innerHTML = bi(fi, en);
     const btn = document.getElementById("btn-show-date");
-    btn.onclick = () => {
-      text.hidden = !text.hidden;
-      btn.textContent = text.hidden ? "Näytä päivämäärä" : "Piilota päivämäärä";
+    const label = () => {
+      btn.innerHTML = text.hidden ? bi("Näytä päivämäärä", "Show the date") : bi("Piilota päivämäärä", "Hide the date");
     };
+    label();
+    btn.onclick = () => { text.hidden = !text.hidden; label(); };
   }
 
   // ---------- sounds (Web Audio, no files needed) ----------
@@ -101,7 +112,7 @@
 
       const lab = document.createElement("div");
       lab.className = "day-label";
-      lab.innerHTML = "<strong></strong> <span class='en'></span>";
+      lab.innerHTML = "<strong class='fi'></strong> <span class='en'></span>";
       lab.querySelector("strong").textContent = q.label;
       lab.querySelector(".en").textContent = q.en;
       row.appendChild(lab);
@@ -120,7 +131,7 @@
       ORDER.forEach((wd) => {
         const b = document.createElement("button");
         b.className = "day-btn";
-        b.textContent = wd;
+        b.innerHTML = bi(wd, EN_DAYS[wd]);
         b.setAttribute("aria-label", q.label + " " + wd);
         b.addEventListener("click", () => {
           if (row.classList.contains("solved")) return;
@@ -129,14 +140,14 @@
           big.className = "day-big";
           void big.offsetWidth;            // restart the pop-up animation
           if (wd === answer) {
-            big.textContent = "✓ " + wd;
+            big.innerHTML = "✓ " + bi(wd, EN_DAYS[wd]);
             big.classList.add("pop", "right");
             row.classList.add("solved");
             btns.classList.add("leaving");
             setTimeout(() => { btns.hidden = true; }, 400);
             play("right");
           } else {
-            big.textContent = wd;
+            big.innerHTML = bi(wd, EN_DAYS[wd]);
             big.classList.add("pop", "wrong");
             b.classList.add("tried");
             play("wrong");
@@ -161,9 +172,8 @@
       b.className = "weather-btn" + (w.id === chosen ? " chosen" : "");
       b.setAttribute("aria-pressed", String(w.id === chosen));
       b.setAttribute("aria-label", "Sää: " + w.fi);
-      b.innerHTML = "<span class='w-emoji' aria-hidden='true'></span><span class='w-label'></span>";
-      b.querySelector(".w-emoji").textContent = w.emoji;
-      b.querySelector(".w-label").textContent = w.fi;
+      b.innerHTML = "<span class='w-emoji' aria-hidden='true'>" + w.emoji + "</span>" +
+        "<span class='w-label fi'>" + w.fi + "</span><span class='w-label-en en'>" + w.en + "</span>";
       b.addEventListener("click", () => {
         try { localStorage.setItem(KEY_WEATHER, JSON.stringify({ date: todayKey(), id: w.id })); } catch (e) { /* ignore */ }
         renderWeather();

@@ -3,15 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Päivän kuvajärjestys</title>
+  <title>Päivän kuvajärjestys – Daily picture schedule</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="lang-both">
   <header class="topbar">
-    <h1>Päivän kuvajärjestys</h1>
-    <div class="mode-switch" role="tablist" aria-label="Tila / Mode">
-      <button id="btn-teacher" role="tab" aria-selected="true" data-mode="teacher">Opettaja</button>
-      <button id="btn-student" role="tab" aria-selected="false" data-mode="student">Oppilas</button>
+    <h1><span class="fi">Päivän kuvajärjestys</span> <span class="en">Daily picture schedule</span></h1>
+    <div class="top-controls">
+      <div class="lang-switch" role="group" aria-label="Kieli / Language">
+        <button data-lang="fi" aria-pressed="false">FI</button>
+        <button data-lang="both" aria-pressed="true">FI + EN</button>
+        <button data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="Tila / Mode">
+        <button id="btn-teacher" role="tab" aria-selected="true" data-mode="teacher"><span class="fi">Opettaja</span> <span class="en">Teacher</span></button>
+        <button id="btn-student" role="tab" aria-selected="false" data-mode="student"><span class="fi">Oppilas</span> <span class="en">Student</span></button>
+      </div>
     </div>
   </header>
 
@@ -20,69 +27,80 @@
     <section id="view-teacher" class="view" data-testid="teacher-view">
       <div class="panel">
         <div class="panel-head">
-          <h2>Tänään <span class="en">Today</span></h2>
-          <button id="btn-clear" class="secondary">Tyhjennä päivä</button>
+          <h2><span class="fi">Tänään</span> <span class="en">Today</span></h2>
+          <button id="btn-clear" class="secondary"><span class="fi">Tyhjennä päivä</span> <span class="en">Clear the day</span></button>
         </div>
-        <p class="hint" id="today-empty">Napauta kuvaa kuvapankista lisätäksesi sen päivään.</p>
+        <p class="hint" id="today-empty">
+          <span class="fi">Napauta kuvaa kuvapankista lisätäksesi sen päivään.</span>
+          <span class="en">Tap a picture in the library to add it to the day.</span>
+        </p>
         <ol id="today-list" class="today-list" data-testid="today-list"></ol>
       </div>
 
       <div class="panel">
-        <h2>Kuvapankki <span class="en">Picture library</span></h2>
+        <h2><span class="fi">Kuvapankki</span> <span class="en">Picture library</span></h2>
         <div id="library" class="library" data-testid="library"></div>
       </div>
 
       <details class="panel" id="add-card">
-        <summary>➕ Lisää oma kuva <span class="en">Add your own picture</span></summary>
+        <summary>➕ <span class="fi">Lisää oma kuva</span> <span class="en">Add your own picture</span></summary>
         <p class="hint">
-          Lataa kuva esim. <a href="https://kuvapankki.papunet.net/" target="_blank" rel="noopener">Papunetin kuvapankista</a>
-          tai käytä omaa valokuvaa (ei oppilaiden kasvoja). Kuva tallentuu vain tälle laitteelle.
+          <span class="fi">Lataa kuva esim. <a href="https://kuvapankki.papunet.net/" target="_blank" rel="noopener">Papunetin kuvapankista</a>
+          tai käytä omaa valokuvaa (ei oppilaiden kasvoja). Kuva tallentuu vain tälle laitteelle.</span>
+          <span class="en">Download a picture e.g. from the <a href="https://kuvapankki.papunet.net/" target="_blank" rel="noopener">Papunet picture bank</a>
+          or use your own photo (no pupils' faces). The picture is saved only on this device.</span>
         </p>
         <form id="add-form">
-          <label>Kuva <input type="file" id="f-image" accept="image/*" required></label>
-          <label>Nimi suomeksi <input type="text" id="f-fi" required placeholder="esim. Uinti"></label>
-          <label>Name in English <input type="text" id="f-en" placeholder="e.g. Swimming"></label>
-          <label>Lähde / tekijä <input type="text" id="f-credit" placeholder="esim. Papunet, kuvittaja Elina Vanninen"></label>
-          <button type="submit" class="primary">Tallenna kuva</button>
+          <label><span><span class="fi">Kuva</span> <span class="en">Picture</span></span> <input type="file" id="f-image" accept="image/*" required></label>
+          <label><span><span class="fi">Nimi suomeksi</span> <span class="en">Name in Finnish</span></span> <input type="text" id="f-fi" required placeholder="Uinti"></label>
+          <label><span><span class="fi">Nimi englanniksi</span> <span class="en">Name in English</span></span> <input type="text" id="f-en" placeholder="Swimming"></label>
+          <label><span><span class="fi">Lähde / tekijä</span> <span class="en">Source / author</span></span> <input type="text" id="f-credit" placeholder="Papunet, …"></label>
+          <button type="submit" class="primary"><span class="fi">Tallenna kuva</span> <span class="en">Save picture</span></button>
         </form>
       </details>
     </section>
 
     <!-- STUDENT MODE -->
     <section id="view-student" class="view" data-testid="student-view" hidden>
-      <div class="sub-switch" role="tablist" aria-label="Oppilaan näkymä">
-        <button role="tab" aria-selected="true" data-sub="circle">🌞 Aamupiiri</button>
-        <button role="tab" aria-selected="false" data-sub="nownext">👉 Nyt ja seuraavaksi</button>
+      <div class="sub-switch" role="tablist" aria-label="Oppilaan näkymä / Student view">
+        <button role="tab" aria-selected="true" data-sub="circle">🌞 <span class="fi">Aamupiiri</span> <span class="en">Morning circle</span></button>
+        <button role="tab" aria-selected="false" data-sub="nownext">👉 <span class="fi">Nyt ja seuraavaksi</span> <span class="en">Now and next</span></button>
       </div>
-      <p class="hint" id="student-empty">Opettaja ei ole vielä tehnyt päivän järjestystä.</p>
+      <p class="hint" id="student-empty">
+        <span class="fi">Opettaja ei ole vielä tehnyt päivän järjestystä.</span>
+        <span class="en">The teacher has not made today's schedule yet.</span>
+      </p>
 
       <!-- Morning circle: children put the day in order -->
       <div id="sub-circle" class="sub" data-testid="circle">
         <div class="circle-top">
           <!-- Left: calendar and weather (time concepts) -->
           <div class="cal-panel" data-testid="calendar">
-            <div class="panel-head"><h2>Kalenteri <span class="en">Calendar</span></h2><button id="btn-sound" class="icon-btn sound-btn">🔊</button></div>
+            <div class="panel-head">
+              <h2><span class="fi">Kalenteri</span> <span class="en">Calendar</span></h2>
+              <button id="btn-sound" class="icon-btn sound-btn">🔊</button>
+            </div>
             <div class="date-box">
-              <button id="btn-show-date" class="secondary">Näytä päivämäärä</button>
+              <button id="btn-show-date" class="secondary"></button>
               <p id="date-text" class="date-text" data-testid="date-text" hidden></p>
             </div>
             <div id="day-questions"></div>
-            <h3>Millainen sää on tänään? <span class="en">Weather</span></h3>
+            <h3><span class="fi">Millainen sää on tänään?</span> <span class="en">What is the weather like today?</span></h3>
             <div id="weather" class="weather" data-testid="weather"></div>
           </div>
 
-          <!-- Right: what we do today -->
+          <!-- Right: what we do today, one line from top to bottom -->
           <div class="order-panel">
-            <h2>Mitä teemme tänään? <span class="en">Today's plan</span></h2>
+            <h2><span class="fi">Mitä teemme tänään?</span> <span class="en">What do we do today?</span></h2>
             <ol id="slots" class="slots" data-testid="slots"></ol>
             <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
             <div class="row">
-              <button id="btn-check" class="primary" hidden>Tarkista ✔</button>
-              <button id="btn-restart" class="secondary">Aloita alusta ↺</button>
+              <button id="btn-check" class="primary" hidden><span class="fi">Tarkista</span> <span class="en">Check</span> ✔</button>
+              <button id="btn-restart" class="secondary"><span class="fi">Aloita alusta</span> <span class="en">Start again</span> ↺</button>
             </div>
           </div>
         </div>
-        <h3>Valitse kuva <span class="en">Choose a picture</span></h3>
+        <h3><span class="fi">Valitse kuva</span> <span class="en">Choose a picture</span></h3>
         <div id="pool" class="pool" data-testid="pool"></div>
       </div>
 
@@ -90,26 +108,29 @@
       <div id="sub-nownext" class="sub" data-testid="nownext" hidden>
         <div class="nownext">
           <div class="nn-col">
-            <h2>Nyt <span class="en">Now</span></h2>
+            <h2><span class="fi">Nyt</span> <span class="en">Now</span></h2>
             <div id="nn-now" class="nn-slot" data-testid="now"></div>
           </div>
           <div class="nn-arrow" aria-hidden="true">➜</div>
           <div class="nn-col">
-            <h2>Seuraavaksi <span class="en">Next</span></h2>
+            <h2><span class="fi">Seuraavaksi</span> <span class="en">Next</span></h2>
             <div id="nn-next" class="nn-slot next" data-testid="next"></div>
           </div>
         </div>
         <div class="row">
-          <button id="btn-done" class="primary big-btn">Valmis ✓</button>
-          <button id="btn-back" class="secondary">↩ Takaisin</button>
+          <button id="btn-done" class="primary big-btn"><span class="fi">Valmis</span> <span class="en">Done</span> ✓</button>
+          <button id="btn-back" class="secondary">↩ <span class="fi">Takaisin</span> <span class="en">Back</span></button>
         </div>
-        <ol id="progress" class="progress" aria-label="Päivän eteneminen" data-testid="progress"></ol>
+        <ol id="progress" class="progress" aria-label="Päivän eteneminen / Progress" data-testid="progress"></ol>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <small>Versio 0.5 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
+    <small>
+      <span class="fi">Versio 0.6 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</span>
+      <span class="en">Version 0.6 · For teaching use only · Stores no pupil data · All data stays on this device</span>
+    </small>
   </footer>
 
   <script src="cards.js"></script>
