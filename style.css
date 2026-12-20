@@ -290,3 +290,6 @@ body.is-dragging { user-select: none; -webkit-user-select: none; }
 .day-block .day-row { border-top: 0; padding: 4px 0; }
 .day-block .day-label strong { font-size: 0.95rem; font-weight: 600; }
 .day-block.solved-all h4::after { content: " ✓"; color: #1b7f3b; }
+.months .day-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; max-width: 460px; }
+.months .day-buttons[hidden] { display: none; }
+.months .day-btn { padding: 4px 2px; font-size: 0.9rem; }

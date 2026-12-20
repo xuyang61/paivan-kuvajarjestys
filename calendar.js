@@ -12,12 +12,9 @@
                       "heinäkuu", "elokuu", "syyskuu", "lokakuu", "marraskuu", "joulukuu"];
   const MONTHS = ["tammikuuta", "helmikuuta", "maaliskuuta", "huhtikuuta", "toukokuuta", "kesäkuuta",
                   "heinäkuuta", "elokuuta", "syyskuuta", "lokakuuta", "marraskuuta", "joulukuuta"];
+  // Only today: day (1–31), month, year and weekday, one by one.
   const QUESTIONS = [
-    { offset: -2, label: "Toissapäivänä oli", en: "The day before yesterday was" },
-    { offset: -1, label: "Eilen oli",       en: "Yesterday was" },
-    { offset: 0,  label: "Tänään on",       en: "Today is" },
-    { offset: 1,  label: "Huomenna on",     en: "Tomorrow is" },
-    { offset: 2,  label: "Ylihuomenna on",  en: "The day after tomorrow is" },
+    { offset: 0, label: "Tänään on", en: "Today is" },
   ];
   const WEATHER = [
     { id: "aurinko", fi: "Aurinkoista", en: "Sunny",  emoji: "☀️" },
@@ -171,20 +168,10 @@
   function dateKey(d) { return d.getDate() + "." + (d.getMonth() + 1) + "."; }
 
   // Five days in a row: the day before yesterday … the day after tomorrow.
-  // For each day the child finds the weekday and the date (day + month).
-  // Only today also asks for the year.
+  // Today: day (1–31), month, year and weekday, one by one. Other days: weekday only.
   function renderQuestions() {
     const box = document.getElementById("day-questions");
     box.innerHTML = "";
-    const dateOptions = [-2, -1, 0, 1, 2].map((off) => {
-      const d = shifted(off);
-      return {
-        key: dateKey(d),
-        fi: d.getDate() + ". " + MONTHS[d.getMonth()],
-        en: d.getDate() + " " + EN_MONTHS[d.getMonth()],
-      };
-    });
-
     QUESTIONS.forEach((q) => {
       const block = document.createElement("div");
       block.className = "day-block" + (q.offset === 0 ? " today" : "");
@@ -199,17 +186,23 @@
         options: ORDER.map((w) => ({ key: w, fi: cap(w), en: EN_DAYS[w] })),
         answerKey: dayName(q.offset), extraClass: "wd",
       });
-      block.appendChild(wd);
-
-      const dt = quizRow({
-        label: "Päivämäärä", en: "Date",
-        ariaPrefix: q.label + " päivämäärä",
-        options: dateOptions,
-        answerKey: dateKey(shifted(q.offset)), extraClass: "dt",
-      });
-      block.appendChild(dt);
+      if (q.offset !== 0) block.appendChild(wd);   // today: weekday comes last
 
       if (q.offset === 0) {
+        const target = shifted(q.offset);
+        const days = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+        block.appendChild(quizRow({
+          label: "Päivä", en: "Day",
+          ariaPrefix: q.label + " päivä",
+          options: Array.from({ length: days }, (_, i) => ({ key: String(i + 1), fi: String(i + 1) + "." })),
+          answerKey: String(target.getDate()), extraClass: "dn", compact: true,
+        }));
+        block.appendChild(quizRow({
+          label: "Kuukausi", en: "Month",
+          ariaPrefix: q.label + " kuukausi",
+          options: MONTHS_NOM.map((m, i) => ({ key: m, fi: cap(m), en: EN_MONTHS[i] })),
+          answerKey: MONTHS_NOM[target.getMonth()], extraClass: "mo months",
+        }));
         const y = new Date().getFullYear();
         block.appendChild(quizRow({
           label: "Vuosi", en: "Year",
@@ -217,6 +210,7 @@
           options: [y - 1, y, y + 1].map((v) => ({ key: String(v), fi: String(v) })),
           answerKey: String(y), extraClass: "yr",
         }));
+        block.appendChild(wd);
       }
       box.appendChild(block);
     });
