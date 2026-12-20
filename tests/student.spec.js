@@ -75,3 +75,39 @@ test("teacher changing the day starts Now/Next from the beginning", async ({ pag
   await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
   await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Aamupiiri");
 });
+
+// ---- calendar panel (fixed clock: Sunday 20 December 2026) ----
+test.describe("calendar", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 11, 20, 9, 0));
+    await page.reload();
+    await page.getByRole("tab", { name: "Oppilas" }).tap();
+  });
+
+  test("shows today's date in Finnish when the teacher reveals it", async ({ page }) => {
+    await expect(page.getByTestId("date-text")).toBeHidden();
+    await page.getByRole("button", { name: "Näytä päivämäärä" }).tap();
+    await expect(page.getByTestId("date-text")).toHaveText("Sunnuntai 20. joulukuuta 2026");
+  });
+
+  test("yesterday, today, tomorrow and the day after tomorrow", async ({ page }) => {
+    const cases = [["Eilen oli", "lauantai"], ["Tänään on", "sunnuntai"], ["Huomenna on", "maanantai"], ["Ylihuomenna on", "tiistai"]];
+    for (const [q, a] of cases) {
+      await page.getByRole("button", { name: q + " " + a, exact: true }).tap();
+      await expect(page.getByRole("button", { name: q + " " + a, exact: true })).toHaveClass(/right/);
+    }
+    await expect(page.locator(".day-row.solved")).toHaveCount(4);
+  });
+
+  test("a wrong weekday is not marked right", async ({ page }) => {
+    await page.getByRole("button", { name: "Tänään on perjantai", exact: true }).tap();
+    await expect(page.locator(".day-row.today")).not.toHaveClass(/solved/);
+  });
+
+  test("chosen weather is remembered for today", async ({ page }) => {
+    await page.getByRole("button", { name: "Sää: Sataa lunta" }).tap();
+    await page.reload();
+    await page.getByRole("tab", { name: "Oppilas" }).tap();
+    await expect(page.getByRole("button", { name: "Sää: Sataa lunta" })).toHaveAttribute("aria-pressed", "true");
+  });
+});

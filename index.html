@@ -58,14 +58,31 @@
 
       <!-- Morning circle: children put the day in order -->
       <div id="sub-circle" class="sub" data-testid="circle">
-        <h2>Laita päivä järjestykseen <span class="en">Put the day in order</span></h2>
-        <ol id="slots" class="slots" data-testid="slots"></ol>
-        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-        <div class="row">
-          <button id="btn-check" class="primary" hidden>Tarkista ✔</button>
-          <button id="btn-restart" class="secondary">Aloita alusta ↺</button>
+        <div class="circle-top">
+          <!-- Left: calendar and weather (time concepts) -->
+          <div class="cal-panel" data-testid="calendar">
+            <h2>Kalenteri <span class="en">Calendar</span></h2>
+            <div class="date-box">
+              <button id="btn-show-date" class="secondary">Näytä päivämäärä</button>
+              <p id="date-text" class="date-text" data-testid="date-text" hidden></p>
+            </div>
+            <div id="day-questions"></div>
+            <h3>Millainen sää on tänään? <span class="en">Weather</span></h3>
+            <div id="weather" class="weather" data-testid="weather"></div>
+          </div>
+
+          <!-- Right: what we do today -->
+          <div class="order-panel">
+            <h2>Mitä teemme tänään? <span class="en">Today's plan</span></h2>
+            <ol id="slots" class="slots" data-testid="slots"></ol>
+            <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+            <div class="row">
+              <button id="btn-check" class="primary" hidden>Tarkista ✔</button>
+              <button id="btn-restart" class="secondary">Aloita alusta ↺</button>
+            </div>
+          </div>
         </div>
-        <h3>Kuvat <span class="en">Pictures</span></h3>
+        <h3>Valitse kuva <span class="en">Choose a picture</span></h3>
         <div id="pool" class="pool" data-testid="pool"></div>
       </div>
 
@@ -92,10 +109,11 @@
   </main>
 
   <footer class="footer">
-    <small>Versio 0.3 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
+    <small>Versio 0.4 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
   </footer>
 
   <script src="cards.js"></script>
+  <script src="calendar.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

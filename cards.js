@@ -2,6 +2,9 @@
 // Teachers can add Papunet pictures or their own photos in the app; those stay on the device.
 window.STARTER_CARDS = [
   { id: "aamupiiri",   fi: "Aamupiiri",       en: "Morning circle", emoji: "🌞" },
+  { id: "kalenteri",   fi: "Kalenteri",       en: "Calendar",       emoji: "🗓️" },
+  { id: "saa",         fi: "Sää",             en: "Weather",        emoji: "🌦️" },
+  { id: "omavalinta",  fi: "Oma valinta",     en: "Own choice",     emoji: "⭐" },
   { id: "aidinkieli",  fi: "Äidinkieli",      en: "Finnish",        emoji: "📖" },
   { id: "matikka",     fi: "Matematiikka",    en: "Maths",          emoji: "🔢" },
   { id: "kirjoitus",   fi: "Kirjoittaminen",  en: "Writing",        emoji: "✏️" },

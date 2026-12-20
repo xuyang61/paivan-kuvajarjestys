@@ -263,7 +263,7 @@
   }
   subButtons.forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
   document.getElementById("btn-check").addEventListener("click", checkCircle);
-  document.getElementById("btn-restart").addEventListener("click", startCircle);
+  document.getElementById("btn-restart").addEventListener("click", () => { startCircle(); if (window.PKJCalendar) window.PKJCalendar.render(); });
   document.getElementById("btn-done").addEventListener("click", () => setStep(1));
   document.getElementById("btn-back").addEventListener("click", () => setStep(-1));
 
