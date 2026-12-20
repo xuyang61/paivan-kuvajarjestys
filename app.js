@@ -140,12 +140,89 @@
     f.className = "feedback" + (kind ? " " + kind : "");
   }
 
+  // ---------- finger drag & drop (pointer events: touch, pen and mouse) ----------
+  // A short tap still works as a backup: tap a picture to put it in the next free place.
+  function dropInto(info, pos) {
+    const occupant = slots[pos];
+    if (info.from === "pool") {
+      pool = pool.filter((x) => x !== info.ti);
+      if (occupant !== null) pool.push(occupant);   // the picture that was there goes back
+      slots[pos] = info.ti;
+    } else if (info.pos !== pos) {
+      slots[info.pos] = occupant;                    // swap two places
+      slots[pos] = info.ti;
+    }
+  }
+
+  function autoScroll(y) {
+    const edge = 70;
+    if (y < edge) window.scrollBy(0, -14);
+    else if (y > window.innerHeight - edge) window.scrollBy(0, 14);
+  }
+
+  function makeDraggable(el, info, onTap) {
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      e.preventDefault();
+      const sx = e.clientX, sy = e.clientY;
+      let ghost = null, over = null, ox = 0, oy = 0;
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+
+      const move = (ev) => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) < 8) return;
+        if (!ghost) {
+          const r = el.getBoundingClientRect();
+          ox = sx - r.left; oy = sy - r.top;
+          ghost = el.cloneNode(true);
+          ghost.classList.add("ghost");
+          ghost.style.width = r.width + "px";
+          ghost.style.height = r.height + "px";
+          document.body.appendChild(ghost);
+          el.classList.add("dragging");
+          document.body.classList.add("is-dragging");
+        }
+        ghost.style.left = ev.clientX - ox + "px";
+        ghost.style.top = ev.clientY - oy + "px";
+        const target = document.elementFromPoint(ev.clientX, ev.clientY);
+        const slot = target && target.closest("#slots .slot");
+        if (over !== slot) {
+          if (over) over.classList.remove("drop-target");
+          over = slot;
+          if (over) over.classList.add("drop-target");
+        }
+        autoScroll(ev.clientY);
+      };
+
+      const end = (ev) => {
+        el.removeEventListener("pointermove", move);
+        el.removeEventListener("pointerup", end);
+        el.removeEventListener("pointercancel", end);
+        if (!ghost) { if (ev.type === "pointerup") onTap(); return; }
+        ghost.remove();
+        document.body.classList.remove("is-dragging");
+        if (ev.type === "pointerup") {
+          if (over) dropInto(info, Number(over.dataset.pos));
+          else if (info.from === "slot") { slots[info.pos] = null; pool.push(info.ti); } // dragged off the line
+        }
+        setFeedback("");
+        renderCircle();
+      };
+
+      el.addEventListener("pointermove", move);
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", end);
+    });
+    // keyboard (Enter / Space) gives a click with detail 0
+    el.addEventListener("click", (e) => { if (e.detail === 0) onTap(); });
+  }
+
   function renderCircle() {
     const slotList = document.getElementById("slots");
     slotList.innerHTML = "";
     slots.forEach((ti, pos) => {
       const li = document.createElement("li");
       li.className = "slot";
+      li.dataset.pos = String(pos);
       if (ti === null) {
         li.classList.add("empty");
         li.textContent = String(pos + 1);
@@ -156,7 +233,7 @@
         b.className = "card";
         b.setAttribute("aria-label", "Ota pois: " + card.fi);
         b.appendChild(cardFace(card));
-        b.addEventListener("click", () => {
+        makeDraggable(b, { from: "slot", pos, ti }, () => {
           slots[pos] = null; pool.push(ti); setFeedback(""); renderCircle();
         });
         li.appendChild(b);
@@ -172,7 +249,7 @@
       b.className = "card";
       b.setAttribute("aria-label", "Laita järjestykseen: " + card.fi);
       b.appendChild(cardFace(card));
-      b.addEventListener("click", () => {
+      makeDraggable(b, { from: "pool", ti }, () => {
         const free = slots.indexOf(null);
         if (free < 0) return;
         slots[free] = ti;

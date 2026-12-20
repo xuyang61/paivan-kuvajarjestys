@@ -143,3 +143,45 @@ test.describe("calendar", () => {
     await expect(page.getByRole("button", { name: "Sää: Sataa lunta" })).toHaveAttribute("aria-pressed", "true");
   });
 });
+
+// ---- finger drag & drop ----
+async function drag(page, from, to) {
+  await page.setViewportSize({ width: 1024, height: 2200 });
+  const a = await from.boundingBox();
+  const b = await to.boundingBox();
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(a.x + a.width / 2 + 20, a.y + a.height / 2 + 20, { steps: 3 });
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 10 });
+  await page.mouse.up();
+}
+
+test("drag a picture into a chosen place in the day line", async ({ page }) => {
+  await drag(page, page.getByRole("button", { name: "Laita järjestykseen: Ruokailu" }), page.getByLabel("Tyhjä paikka 3"));
+  await expect(page.getByTestId("slots").locator(".slot").nth(2).locator(".label-fi")).toHaveText("Ruokailu");
+  await expect(page.getByTestId("pool").locator(".card")).toHaveCount(3);
+});
+
+test("dragging onto a taken place swaps the picture back to the pool", async ({ page }) => {
+  await drag(page, page.getByRole("button", { name: "Laita järjestykseen: Ruokailu" }), page.getByLabel("Tyhjä paikka 1"));
+  await drag(page, page.getByRole("button", { name: "Laita järjestykseen: Aamupiiri" }), page.getByTestId("slots").locator(".slot").nth(0));
+  await expect(page.getByTestId("slots").locator(".slot").nth(0).locator(".label-fi")).toHaveText("Aamupiiri");
+  await expect(page.getByRole("button", { name: "Laita järjestykseen: Ruokailu" })).toBeVisible();
+});
+
+test("a placed picture can be dragged to another place or off the line", async ({ page }) => {
+  await drag(page, page.getByRole("button", { name: "Laita järjestykseen: Välitunti" }), page.getByLabel("Tyhjä paikka 1"));
+  await drag(page, page.getByRole("button", { name: "Ota pois: Välitunti" }), page.getByLabel("Tyhjä paikka 4"));
+  await expect(page.getByTestId("slots").locator(".slot").nth(3).locator(".label-fi")).toHaveText("Välitunti");
+  await expect(page.getByLabel("Tyhjä paikka 1")).toBeVisible();
+  await drag(page, page.getByRole("button", { name: "Ota pois: Välitunti" }), page.getByTestId("pool"));
+  await expect(page.getByTestId("pool").locator(".card")).toHaveCount(4);
+});
+
+test("full day by dragging, then check gives praise", async ({ page }) => {
+  for (const [i, n] of DAY.entries()) {
+    await drag(page, page.getByRole("button", { name: "Laita järjestykseen: " + n }), page.getByLabel("Tyhjä paikka " + (i + 1)));
+  }
+  await page.getByRole("button", { name: /Tarkista/ }).tap();
+  await expect(page.locator("#feedback")).toContainText("Hienoa");
+});
