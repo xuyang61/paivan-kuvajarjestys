@@ -66,6 +66,18 @@
         <button role="tab" aria-selected="true" data-sub="circle">🌞 <span class="fi">Aamupiiri</span> <span class="en">Morning circle</span></button>
         <button role="tab" aria-selected="false" data-sub="nownext">👉 <span class="fi">Nyt ja seuraavaksi</span> <span class="en">Now and next</span></button>
       </div>
+      <details class="panel avatar-panel" id="avatar-editor">
+        <summary>🙂 <span class="fi">Minun hahmoni</span> <span class="en">My character</span></summary>
+        <div class="avatar-wrap">
+          <div class="avatar-preview" data-testid="avatar-preview"></div>
+          <div class="avatar-picks">
+            <div><strong class="fi">Iho</strong> <span class="en">Skin</span><div class="swatches" data-pick="skin"></div></div>
+            <div><strong class="fi">Hiukset</strong> <span class="en">Hair</span><div class="swatches" data-pick="style"></div><div class="swatches" data-pick="hair"></div></div>
+            <div><strong class="fi">Paita</strong> <span class="en">Shirt</span><div class="swatches" data-pick="shirt"></div></div>
+            <button id="btn-try-cheer" class="primary"><span class="fi">Kokeile</span> <span class="en">Try it</span> 👍</button>
+          </div>
+        </div>
+      </details>
       <p class="hint" id="student-empty">
         <span class="fi">Opettaja ei ole vielä tehnyt päivän järjestystä.</span>
         <span class="en">The teacher has not made today's schedule yet.</span>
@@ -132,12 +144,13 @@
 
   <footer class="footer">
     <small>
-      <span class="fi">Versio 0.7 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</span>
-      <span class="en">Version 0.7 · For teaching use only · Stores no pupil data · All data stays on this device</span>
+      <span class="fi">Versio 0.8 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</span>
+      <span class="en">Version 0.8 · For teaching use only · Stores no pupil data · All data stays on this device</span>
     </small>
   </footer>
 
   <script src="cards.js"></script>
+  <script src="reward.js"></script>
   <script src="calendar.js"></script>
   <script src="app.js"></script>
 </body>

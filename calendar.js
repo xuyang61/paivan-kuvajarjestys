@@ -148,6 +148,7 @@
             btns.classList.add("leaving");
             setTimeout(() => { btns.hidden = true; }, 400);
             play("right");
+            if (window.PKJReward) window.PKJReward.cheer();
           } else {
             big.innerHTML = bi(cap(wd), EN_DAYS[wd]);
             big.classList.add("pop", "wrong");

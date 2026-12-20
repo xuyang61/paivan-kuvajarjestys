@@ -277,6 +277,7 @@
     if (wrong === 0) {
       setFeedback('<span class="fi">Hienoa! Päivä on oikeassa järjestyksessä.</span> <span class="en">Great! The day is in the right order.</span> 🎉', "ok");
       document.querySelectorAll("#slots .slot").forEach((s) => s.classList.add("correct"));
+      if (window.PKJReward) window.PKJReward.cheer();
     } else {
       setFeedback('<span class="fi">Melkein! Kokeile vielä näitä kuvia.</span> <span class="en">Almost! Try these pictures again.</span> 💪', "try");
     }
