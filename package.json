@@ -1,0 +1,12 @@
+{
+  "name": "paivan-kuvajarjestys",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline picture schedule for special-needs classrooms (Finnish/English)",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

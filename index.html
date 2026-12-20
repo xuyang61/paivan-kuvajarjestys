@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Päivän kuvajärjestys</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Päivän kuvajärjestys</h1>
+    <div class="mode-switch" role="tablist" aria-label="Tila / Mode">
+      <button id="btn-teacher" role="tab" aria-selected="true" data-mode="teacher">Opettaja</button>
+      <button id="btn-student" role="tab" aria-selected="false" data-mode="student">Oppilas</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-teacher" class="view" data-testid="teacher-view">
+      <h2>Opettajan tila</h2>
+      <p class="hint">Täällä valmistellaan päivän ohjelma. (Tulossa: kuvapankki ja päivän järjestys.)</p>
+      <div class="placeholder-grid" aria-hidden="true">
+        <div class="card">Aamupiiri</div>
+        <div class="card">Matematiikka</div>
+        <div class="card">Ruokailu</div>
+      </div>
+    </section>
+
+    <section id="view-student" class="view" data-testid="student-view" hidden>
+      <h2>Oppilaan tila</h2>
+      <p class="hint">Täällä oppilas järjestää päivän kuvat. (Tulossa: aamupiirin järjestäminen.)</p>
+      <div class="timeline" aria-label="Aikajana">
+        <div class="slot">1</div>
+        <div class="slot">2</div>
+        <div class="slot">3</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>Versio 0.1 · Vain opetuskäyttöön · Ei tallenna oppilastietoja</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

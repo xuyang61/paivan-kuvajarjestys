@@ -101,3 +101,13 @@ Huomasin tämän koulunkäynninohjaajan työssäoppimisjaksollani helsinkiläise
 ---
 
 *Contributions and feedback from teachers are very welcome. / Opettajien palaute ja ideat ovat erittäin tervetulleita.*
+
+---
+
+## Run the tests / Testien ajaminen
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
