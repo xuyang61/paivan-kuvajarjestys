@@ -71,7 +71,8 @@ test("today's schedule is saved and shown in student mode", async ({ page }) => 
   await page.getByRole("button", { name: "Lisää päivään: Liikunta" }).tap();
   await page.reload();
   await page.getByRole("tab", { name: "Oppilas" }).tap();
-  await expect(page.getByTestId("student-list").locator(".label-fi")).toHaveText(["Liikunta"]);
+  await page.getByRole("tab", { name: /Nyt ja seuraavaksi/ }).tap();
+  await expect(page.getByTestId("now").locator(".label-fi")).toHaveText("Liikunta");
 });
 
 test("teacher can add an own picture with credit, and it is saved", async ({ page }) => {

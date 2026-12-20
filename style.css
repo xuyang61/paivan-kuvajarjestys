@@ -100,3 +100,46 @@ details summary { font-weight: 700; font-size: 1.1rem; cursor: pointer; min-heig
 .card.big .label-fi { font-size: 1.4rem; }
 
 .footer { padding: 16px 24px; border-top: 1px solid #ccc; }
+
+/* ---- student sub-views ---- */
+.sub-switch { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.sub-switch button {
+  min-height: 60px; padding: 0 22px; font-size: 1.1rem; font-weight: 700;
+  border: 3px solid var(--accent); border-radius: 14px; background: var(--card); color: var(--accent);
+}
+.sub-switch button[aria-selected="true"] { background: var(--accent); color: var(--accent-text); }
+h3 { margin: 24px 0 8px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+
+/* morning circle */
+.slots { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 14px; }
+.slot { width: 150px; min-height: 160px; display: flex; }
+.slot > .card { width: 100%; }
+.slot.empty {
+  align-items: center; justify-content: center; font-size: 2.2rem; font-weight: 700;
+  border: 3px dashed var(--accent); border-radius: 18px; color: var(--accent); background: #eef3fb;
+}
+.slot.correct > .card { border-color: #1b7f3b; background: #eaf7ee; }
+.pool { display: flex; flex-wrap: wrap; gap: 14px; }
+.pool .card { width: 150px; }
+.feedback { min-height: 1.6em; font-size: 1.3rem; font-weight: 700; }
+.feedback.ok { color: #1b7f3b; }
+.feedback.try { color: #8a5a00; }
+
+/* now / next */
+.nownext { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.nn-col { display: flex; flex-direction: column; align-items: center; }
+.nn-slot .card.big { width: 260px; min-height: 280px; }
+.nn-slot .card.big .pic { width: 160px; height: 160px; }
+.nn-slot .card.big .pic.emoji { font-size: 130px; line-height: 160px; }
+.nn-slot.next .card.big { width: 200px; min-height: 220px; opacity: 0.8; }
+.nn-slot.next .card.big .pic.emoji { font-size: 90px; line-height: 120px; }
+.nn-arrow { font-size: 3rem; color: var(--accent); }
+.big-btn { min-height: 72px; font-size: 1.4rem; padding: 0 32px; }
+.primary:disabled, .secondary:disabled { opacity: 0.35; cursor: default; }
+.progress { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.prog-item { width: 64px; height: 64px; border: 2px solid var(--border); border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--card); }
+.prog-item .pic { width: 48px; height: 48px; }
+.prog-item .pic.emoji { font-size: 36px; line-height: 48px; }
+.prog-item.done { opacity: 0.35; }
+.prog-item.current { border: 4px solid var(--accent); }

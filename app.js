@@ -1,10 +1,12 @@
-// Päivän kuvajärjestys – step 2: picture library, teacher builds today's schedule.
+// Päivän kuvajärjestys – steps 1–3: modes, picture library, today's schedule,
+// morning-circle ordering and Now/Next view.
 // Everything is stored only in this browser (localStorage). No pupil data, no network.
 
 (function () {
   const KEY_MODE = "pkj.mode";
   const KEY_TODAY = "pkj.today";
   const KEY_CUSTOM = "pkj.customCards";
+  const KEY_STEP = "pkj.step";
 
   // ---------- storage helpers ----------
   function load(key, fallback) {
@@ -110,19 +112,160 @@
     document.getElementById("today-empty").hidden = today.length > 0;
   }
 
-  function renderStudent() {
-    const list = document.getElementById("student-list");
-    list.innerHTML = "";
-    today.forEach((id) => {
+  // ---------- student: morning circle ----------
+  let pool = [];   // indexes into today, not yet placed
+  let slots = [];  // indexes into today (or null), in the order the child chose
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    // avoid handing out the answer: if still in order, rotate by one
+    if (a.length > 1 && a.every((v, i) => v === i)) a.push(a.shift());
+    return a;
+  }
+
+  function startCircle() {
+    pool = shuffle(today.map((_, i) => i));
+    slots = today.map(() => null);
+    setFeedback("");
+    renderCircle();
+  }
+
+  function setFeedback(text, kind) {
+    const f = document.getElementById("feedback");
+    f.textContent = text;
+    f.className = "feedback" + (kind ? " " + kind : "");
+  }
+
+  function renderCircle() {
+    const slotList = document.getElementById("slots");
+    slotList.innerHTML = "";
+    slots.forEach((ti, pos) => {
+      const li = document.createElement("li");
+      li.className = "slot";
+      if (ti === null) {
+        li.classList.add("empty");
+        li.textContent = String(pos + 1);
+        li.setAttribute("aria-label", "Tyhjä paikka " + (pos + 1));
+      } else {
+        const card = findCard(today[ti]);
+        const b = document.createElement("button");
+        b.className = "card";
+        b.setAttribute("aria-label", "Ota pois: " + card.fi);
+        b.appendChild(cardFace(card));
+        b.addEventListener("click", () => {
+          slots[pos] = null; pool.push(ti); setFeedback(""); renderCircle();
+        });
+        li.appendChild(b);
+      }
+      slotList.appendChild(li);
+    });
+
+    const poolEl = document.getElementById("pool");
+    poolEl.innerHTML = "";
+    pool.forEach((ti) => {
+      const card = findCard(today[ti]);
+      const b = document.createElement("button");
+      b.className = "card";
+      b.setAttribute("aria-label", "Laita järjestykseen: " + card.fi);
+      b.appendChild(cardFace(card));
+      b.addEventListener("click", () => {
+        const free = slots.indexOf(null);
+        if (free < 0) return;
+        slots[free] = ti;
+        pool = pool.filter((x) => x !== ti);
+        renderCircle();
+      });
+      poolEl.appendChild(b);
+    });
+
+    const full = slots.length > 0 && slots.every((x) => x !== null);
+    document.getElementById("btn-check").hidden = !full;
+  }
+
+  function checkCircle() {
+    // compare by card id, so two identical cards (e.g. two breaks) are interchangeable
+    let wrong = 0;
+    slots.forEach((ti, pos) => {
+      if (today[ti] !== today[pos]) {
+        wrong++;
+        pool.push(ti);
+        slots[pos] = null;
+      }
+    });
+    renderCircle();
+    if (wrong === 0) {
+      setFeedback("Hienoa! Päivä on oikeassa järjestyksessä. 🎉", "ok");
+      document.querySelectorAll("#slots .slot").forEach((s) => s.classList.add("correct"));
+    } else {
+      setFeedback("Melkein! Kokeile vielä näitä kuvia. 💪", "try");
+    }
+  }
+
+  // ---------- student: now / next ----------
+  function renderNowNext() {
+    let step = load(KEY_STEP, 0);
+    if (step > today.length) step = today.length;
+    const now = document.getElementById("nn-now");
+    const next = document.getElementById("nn-next");
+    now.innerHTML = ""; next.innerHTML = "";
+
+    function put(el, id) {
+      const card = findCard(id);
+      if (!card) return;
+      const c = document.createElement("div");
+      c.className = "card big";
+      c.appendChild(cardFace(card));
+      el.appendChild(c);
+    }
+
+    if (step < today.length) put(now, today[step]);
+    else if (today.length) now.innerHTML = '<div class="card big done-card"><span class="pic emoji">🏁</span><span class="label-fi">Päivä on valmis!</span><span class="label-en">All done!</span></div>';
+    if (step + 1 < today.length) put(next, today[step + 1]);
+
+    document.getElementById("btn-done").disabled = step >= today.length;
+    document.getElementById("btn-back").disabled = step === 0;
+
+    const prog = document.getElementById("progress");
+    prog.innerHTML = "";
+    today.forEach((id, i) => {
       const card = findCard(id);
       if (!card) return;
       const li = document.createElement("li");
-      li.className = "card big";
-      li.appendChild(cardFace(card));
-      list.appendChild(li);
+      li.className = "prog-item" + (i < step ? " done" : i === step ? " current" : "");
+      li.appendChild(pictureEl(card));
+      li.setAttribute("aria-label", card.fi + (i < step ? " – tehty" : i === step ? " – nyt" : ""));
+      prog.appendChild(li);
     });
-    document.getElementById("student-empty").hidden = today.length > 0;
   }
+
+  function setStep(delta) {
+    const step = Math.max(0, Math.min(today.length, load(KEY_STEP, 0) + delta));
+    save(KEY_STEP, step);
+    renderNowNext();
+  }
+
+  function renderStudent() {
+    document.getElementById("student-empty").hidden = today.length > 0;
+    startCircle();
+    renderNowNext();
+  }
+
+  // student sub-views
+  const subButtons = document.querySelectorAll(".sub-switch button");
+  function setSub(sub) {
+    document.getElementById("sub-circle").hidden = sub !== "circle";
+    document.getElementById("sub-nownext").hidden = sub !== "nownext";
+    subButtons.forEach((b) => b.setAttribute("aria-selected", String(b.dataset.sub === sub)));
+  }
+  subButtons.forEach((b) => b.addEventListener("click", () => setSub(b.dataset.sub)));
+  document.getElementById("btn-check").addEventListener("click", checkCircle);
+  document.getElementById("btn-restart").addEventListener("click", startCircle);
+  document.getElementById("btn-done").addEventListener("click", () => setStep(1));
+  document.getElementById("btn-back").addEventListener("click", () => setStep(-1));
 
   function move(i, dir) {
     const j = i + dir;
@@ -131,8 +274,9 @@
     commit();
   }
 
-  function commit() {
+  function commit(keepStep) {
     save(KEY_TODAY, today);
+    if (!keepStep) save(KEY_STEP, 0);
     renderToday();
     renderStudent();
   }
@@ -202,7 +346,7 @@
 
   // ---------- start ----------
   renderLibrary();
-  commit();
+  commit(true);
   let savedMode = "teacher";
   try { savedMode = localStorage.getItem(KEY_MODE) === "student" ? "student" : "teacher"; } catch (e) { /* ignore */ }
   setMode(savedMode);

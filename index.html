@@ -50,14 +50,49 @@
 
     <!-- STUDENT MODE -->
     <section id="view-student" class="view" data-testid="student-view" hidden>
-      <h2>Minun päiväni <span class="en">My day</span></h2>
+      <div class="sub-switch" role="tablist" aria-label="Oppilaan näkymä">
+        <button role="tab" aria-selected="true" data-sub="circle">🌞 Aamupiiri</button>
+        <button role="tab" aria-selected="false" data-sub="nownext">👉 Nyt ja seuraavaksi</button>
+      </div>
       <p class="hint" id="student-empty">Opettaja ei ole vielä tehnyt päivän järjestystä.</p>
-      <ol id="student-list" class="student-list" data-testid="student-list"></ol>
+
+      <!-- Morning circle: children put the day in order -->
+      <div id="sub-circle" class="sub" data-testid="circle">
+        <h2>Laita päivä järjestykseen <span class="en">Put the day in order</span></h2>
+        <ol id="slots" class="slots" data-testid="slots"></ol>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        <div class="row">
+          <button id="btn-check" class="primary" hidden>Tarkista ✔</button>
+          <button id="btn-restart" class="secondary">Aloita alusta ↺</button>
+        </div>
+        <h3>Kuvat <span class="en">Pictures</span></h3>
+        <div id="pool" class="pool" data-testid="pool"></div>
+      </div>
+
+      <!-- Now / Next -->
+      <div id="sub-nownext" class="sub" data-testid="nownext" hidden>
+        <div class="nownext">
+          <div class="nn-col">
+            <h2>Nyt <span class="en">Now</span></h2>
+            <div id="nn-now" class="nn-slot" data-testid="now"></div>
+          </div>
+          <div class="nn-arrow" aria-hidden="true">➜</div>
+          <div class="nn-col">
+            <h2>Seuraavaksi <span class="en">Next</span></h2>
+            <div id="nn-next" class="nn-slot next" data-testid="next"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="btn-done" class="primary big-btn">Valmis ✓</button>
+          <button id="btn-back" class="secondary">↩ Takaisin</button>
+        </div>
+        <ol id="progress" class="progress" aria-label="Päivän eteneminen" data-testid="progress"></ol>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
-    <small>Versio 0.2 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
+    <small>Versio 0.3 · Vain opetuskäyttöön · Ei tallenna oppilastietoja · Kaikki tiedot pysyvät tällä laitteella</small>
   </footer>
 
   <script src="cards.js"></script>
