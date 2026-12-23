@@ -111,3 +111,9 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+
+## Visual learning resources / Kuvalliset tukimateriaalit
+
+[Open the resource library / Avaa materiaalipankki](resources/). A collection of AI-assisted visual routines designed during a school-assistant placement: two social-story topics (school lunch and winter clothing), Finnish audio and videos, and printable historical sample lunch menus. The materials are portfolio prototypes, not validated interventions or an official school product. Use only after the teacher's review; no actual pupil names, photos or records are included in this resource collection. The historical menu examples are not current menus or allergy guidance. Published as portfolio samples with the creator’s permission. No additional redistribution license is granted.
+
