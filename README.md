@@ -3,8 +3,10 @@
 *A simple, offline picture schedule for the morning circle in special-education classes.*
 *Yksinkertainen kuvallinen päiväjärjestys erityisluokkien aamupiiriin – toimii myös ilman verkkoyhteyttä.*
 
-**Status / Tila:** Planning – first version in development (2026–2027)
+**Status / Tila:** Published portfolio prototype, in ongoing development (2026–2027)
 **Author / Tekijä:** Yang Xu-Hakala · [LinkedIn](https://www.linkedin.com/in/yangyxu)
+
+**Live bilingual demo / Kaksikielinen verkkodemo:** [Päivän kuvajärjestys (FI/EN)](https://xuyang61.github.io/paivan-kuvajarjestys/) · [Visual learning resources / Tukimateriaalit](https://xuyang61.github.io/paivan-kuvajarjestys/resources/)
 
 ---
 
@@ -14,6 +16,14 @@
 In many special-needs classes, pupils go through the day's schedule in the morning circle using small paper pictures glued into a diary. The pictures are small and easy to lose, the teacher has to cut and paste them again every day, and pupils cannot easily see when the order changes.
 
 I saw this during my school-assistant placement in special-support classes at a primary school in Helsinki, and this app is my answer to it.
+
+### Bilingual design and multilingual teaching
+
+The project grew out of my experience in a bilingual teaching environment. I selected publicly available Finnish-language visual teaching resources from [Papunet](https://papunet.net/kuvatyokalut/kuvapankki/), organised them around the pupils' classroom routines and added English labels to meet the needs of that learning environment. The educational contribution is the selection, English-language adaptation, organisation and use of the materials, not authorship of the original Papunet illustrations.
+
+The public web prototype demonstrates this Finnish–English approach with built-in emoji cards and supports adding separately credited pictures. It does not redistribute the Papunet picture collection as its starter library.
+
+My experience in multilingual and international education enables me to design original learning materials, adapt available resources and use AI and digital tools to prepare materials in different languages to suit each learner's language level, educational needs and classroom context. I organise learning around those needs rather than relying solely on a fixed textbook. The wider [resource portfolio](resources/) shows how classroom observations become visual, printable and multimedia learning supports. Positive feedback from school staff on the visual-menu materials and the learner-support card concept informed this work; these are practical examples, not evidence of a formally evaluated intervention.
 
 ### Who it is for
 - **Pupils** in special-needs classes – the main users, who arrange and follow the day's activities.
@@ -34,13 +44,13 @@ I saw this during my school-assistant placement in special-support classes at a 
 - Offline-first web app (HTML, CSS, JavaScript) that runs in a tablet browser and can be added to the home screen (PWA).
 - Data is stored only on the device (browser storage). No server, no accounts.
 - Built with AI-assisted development (Claude Code); I design, test and decide what goes in.
-- Large touch targets, high contrast and calm feedback, following accessibility guidelines (WCAG AA).
+- Large touch targets, high contrast and calm feedback, informed by accessibility guidelines; no formal WCAG conformance audit is claimed.
 - Automated tests with Playwright, including touch drag on a tablet viewport.
 
 ### Privacy and images
 - The app stores **no pupil names, photos or personal data**.
 - Before classroom use, the school confirms that use fits its data-protection (GDPR) practice.
-- Pictures: initially from the Papunet picture bank (papunet.net). Each set's licence terms (attribution, non-commercial use) are checked and credited in the app. Photos taken by teachers stay on the device.
+- Papunet source materials are subject to the [picture bank's terms](https://papunet.net/kuvatyokalut/kuvapankki/) (Creative Commons Attribution–NonCommercial–ShareAlike, with applicable original creator and source credit; adaptations must be identified). Check each image's specific licence before reuse. The demo's built-in cards use emoji; when adding Papunet or other pictures, retain their creator, source, applicable licence and adaptation notice. Teacher-added pictures stay on the device. Papunet images are not claimed as original work or offered under any different licence.
 - For teaching use only, non-commercial.
 
 ### Roadmap
@@ -61,6 +71,14 @@ Monissa erityisluokissa päivän ohjelma käydään aamupiirissä läpi pienill�
 
 Huomasin tämän koulunkäynninohjaajan työssäoppimisjaksollani helsinkiläisen alakoulun erityisen tuen luokissa. Tämä sovellus on vastaukseni siihen.
 
+### Kaksikielinen suunnittelu ja monikielinen opetus
+
+Projekti sai alkunsa kokemuksestani kaksikielisessä opetusympäristössä. Valitsin [Papunetin kuvapankista](https://papunet.net/kuvatyokalut/kuvapankki/) julkisesti saatavilla olevia suomenkielisiä kuvallisia opetusmateriaaleja, järjestin niitä oppilaiden arjen toimintojen mukaan ja lisäsin englanninkieliset tekstit opetusympäristön tarpeisiin. Oma pedagoginen panokseni on materiaalien valinta, englanninkielinen sovittaminen, järjestäminen ja hyödyntäminen; en ole Papunetin alkuperäisten kuvien tekijä.
+
+Julkisessa verkkodemonstraatiossa käytetään valmiina suomen- ja englanninkielisiä emojikortteja. Sovellukseen voi lisätä erikseen lähdemerkinnöin varustettuja kuvia; Papunetin kuvakokoelmaa ei jaeta sovelluksen oletuskuvapankkina.
+
+Kokemukseni monikielisestä ja kansainvälisestä opetuksesta auttaa minua tuottamaan omia oppimateriaaleja, sovittamaan olemassa olevia materiaaleja sekä hyödyntämään tekoälyä ja digitaalisia työkaluja erikielisten materiaalien valmistamisessa oppijoiden kielitason, tuen tarpeiden ja opetusympäristön mukaan. Jäsennän opetusta oppijoiden tarpeiden pohjalta enkä pelkästään valmiin oppikirjan mukaan. Laajempi [materiaalipankki](resources/) havainnollistaa, miten luokassa tehdyistä havainnoista syntyy kuvallisia, tulostettavia ja audiovisuaalisia tukimateriaaleja. Sain koulun henkilöstöltä myönteistä palautetta kuvallisista ruokalistoista ja oppilaan tukikortin ideasta. Kyseessä ovat käytännön esimerkit, eivät tutkimuksella validoidut menetelmät.
+
 ### Kenelle
 - **Erityisluokkien oppilaille** – pääkäyttäjät, jotka järjestävät ja seuraavat päivän toimintoja.
 - **Opettajille ja koulunkäynninohjaajille** – jotka valmistelevat päiväjärjestyksen.
@@ -80,13 +98,13 @@ Huomasin tämän koulunkäynninohjaajan työssäoppimisjaksollani helsinkiläise
 - Ilman verkkoyhteyttä toimiva verkkosovellus (HTML, CSS, JavaScript), joka toimii tabletin selaimessa ja voidaan lisätä kotinäytölle (PWA).
 - Tiedot tallennetaan vain laitteelle (selaimen tallennustila). Ei palvelinta, ei käyttäjätilejä.
 - Toteutettu tekoälyavusteisesti (Claude Code); minä suunnittelen, testaan ja päätän sisällöstä.
-- Isot kosketusalueet, vahva kontrasti ja rauhallinen palaute saavutettavuusohjeiden (WCAG AA) mukaan.
+- Isot kosketusalueet, vahva kontrasti ja rauhallinen palaute saavutettavuusohjeita hyödyntäen; virallista WCAG-vaatimustenmukaisuuden arviointia ei ole tehty.
 - Automaattiset testit Playwrightilla, myös vetäminen kosketusnäytöllä tabletin näkymässä.
 
 ### Tietosuoja ja kuvat
 - Sovellus **ei tallenna oppilaiden nimiä, kuvia eikä muita henkilötietoja**.
 - Ennen luokkakäyttöä koulu varmistaa, että käyttö sopii sen tietosuojakäytäntöihin (GDPR).
-- Kuvat: aluksi Papunetin kuvapankista (papunet.net). Jokaisen kuvasarjan lisenssiehdot (nimeäminen, ei-kaupallinen käyttö) tarkistetaan ja mainitaan sovelluksessa. Opettajan ottamat kuvat pysyvät laitteella.
+- Papunetin kuviin sovelletaan [kuvapankin käyttöehtoja](https://papunet.net/kuvatyokalut/kuvapankki/) (Creative Commons Nimeä–Epäkaupallinen–JaaSamoin; alkuperäinen tekijä, lähde ja mahdolliset muokkaukset on mainittava). Tarkista kunkin kuvan lisenssi ennen käyttöä. Demon oletuskortit käyttävät emojikuvia. Kun lisäät kuvia, säilytä tekijä-, lähde-, lisenssi- ja muokkaustiedot. Lisätyt kuvat pysyvät laitteella. Papunetin kuvia ei esitetä omana kuvituksena eikä jaeta toisella lisenssillä.
 - Vain opetuskäyttöön, ei kaupallinen.
 
 ### Tiekartta
