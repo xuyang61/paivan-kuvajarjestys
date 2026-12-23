@@ -117,3 +117,9 @@ npm test
 
 [Open the resource library / Avaa materiaalipankki](resources/). A collection of AI-assisted visual routines designed during a school-assistant placement: two social-story topics (school lunch and winter clothing), Finnish audio and videos, and printable historical sample lunch menus. The materials are portfolio prototypes, not validated interventions or an official school product. Use only after the teacher's review; no actual pupil names, photos or records are included in this resource collection. The historical menu examples are not current menus or allergy guidance. Published as portfolio samples with the creator’s permission. No additional redistribution license is granted.
 
+
+### Näin tuet minua / How to support me
+
+[Printable one-page learner support card — demonstration](resources/support-card.html). This concept arose from the author's vocational practicum reflections: a concise, strengths-based handover aid for assistants and substitutes, so that supportive approaches remain consistent when staff change. The author reports positive teacher feedback on the original concept.
+
+**Privacy disclaimer:** The public version is a newly reconstructed, fictional demonstration. Details are deliberately modified or invented and do not describe an actual pupil or reproduce the original classroom card. It is not a verified individual support plan, diagnosis, or assessment. Actual pupil-specific cards should be co-created with the pupil and appropriate staff in the school's approved confidential environment.
